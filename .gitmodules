@@ -1,0 +1,6 @@
+[submodule "amneziawg-openwrt"]
+	path = amneziawg-openwrt
+	url = https://github.com/amnezia-vpn/amneziawg-openwrt
+[submodule "openwrt"]
+	path = openwrt
+	url = git@github.com:openwrt/openwrt.git
