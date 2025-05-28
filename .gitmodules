@@ -1,6 +1,9 @@
 [submodule "amneziawg-openwrt"]
 	path = amneziawg-openwrt
-	url = https://github.com/amnezia-vpn/amneziawg-openwrt
+	url = https://github.com/ulta-plus/amneziawg-openwrt
 [submodule "openwrt"]
 	path = openwrt
 	url = git@github.com:openwrt/openwrt.git
+[submodule "zapret"]
+	path = zapret
+	url = git@github.com:bol-van/zapret.git
