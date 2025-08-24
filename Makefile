@@ -17,6 +17,7 @@ run:
 	rsync -avPrh files $(WORKDIR)/;
 	sudo cp -v .config $(WORKDIR)/;
 	sudo cp -r $(ZAPRETDIR)/docs/compile/openwrt/package/zapret $(WORKDIR)/package/;
+	sudo cp -r $(ZAPRETDIR)/nfq/* $(WORKDIR)/package/zapret/nfqws/;
 	sudo cp -r $(ZAPRETDIR)/tpws $(WORKDIR)/package/zapret/tpws/;
 	sudo cp -r $(ZAPRETDIR)/mdig $(WORKDIR)/package/zapret/mdig/;
 	sudo cp -r $(ZAPRETDIR)/ip2net $(WORKDIR)/package/zapret/ip2net/;
@@ -34,6 +35,7 @@ run:
 
 shell:
 	sudo cp -r $(ZAPRETDIR)/docs/compile/openwrt/package/zapret $(WORKDIR)/package/;
+	sudo cp -r $(ZAPRETDIR)/nfq $(WORKDIR)/package/zapret/nfqws/;
 	sudo cp -r $(ZAPRETDIR)/tpws $(WORKDIR)/package/zapret/tpws/;
 	sudo cp -r $(ZAPRETDIR)/mdig $(WORKDIR)/package/zapret/mdig/;
 	sudo cp -r $(ZAPRETDIR)/ip2net $(WORKDIR)/package/zapret/ip2net/;
