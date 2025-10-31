@@ -1,0 +1,23 @@
+# Build output directory
+output/
+
+# Build logs
+logs/
+
+# OpenWRT build artifacts (if any leak outside vendor/)
+*.bin
+*.manifest
+sha256sums
+
+# Docker volumes
+.docker/
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace

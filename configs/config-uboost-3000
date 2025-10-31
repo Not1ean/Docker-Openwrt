@@ -3,6 +3,10 @@ CONFIG_TARGET_mediatek=y
 CONFIG_TARGET_mediatek_filogic=y
 CONFIG_TARGET_mediatek_filogic_DEVICE_uboost-3000=y
 
+# Root filesystem (ДОБАВЛЕНО)
+# CONFIG_TARGET_ROOTFS_INITRAMFS is not set
+CONFIG_TARGET_ROOTFS_SQUASHFS=y
+
 # Драйвера для MT7981 (ЗАМЕНА)
 CONFIG_PACKAGE_kmod-mt7915e=y
 CONFIG_PACKAGE_kmod-mt76-core=y
@@ -116,7 +120,5 @@ CONFIG_LIBCURL_NGHTTP2=y
 CONFIG_LIBCURL_NO_SMB="!"
 CONFIG_LIBCURL_PROXY=y
 CONFIG_LIBCURL_UNIX_SOCKETS=y
-CONFIG_TARGET_ROOTFS_INITRAMFS=y
-CONFIG_TARGET_ROOTFS_SQUASHFS=n
 # Отключенные пакеты (БЕЗ ИЗМЕНЕНИЙ)
 # CONFIG_PACKAGE_kmod-crypto-kpp is not set

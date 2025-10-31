@@ -3,6 +3,8 @@
 Система сборки кастомных образов OpenWRT с поддержкой:
 - **AmneziaWG** VPN
 - **Zapret** (обход DPI-блокировок)
+- **Argon Theme** (современная тема LuCI)
+- **Кастомизированный LuCI** (упрощенный веб-интерфейс)
 - Поддержка нескольких устройств через конфигурационные файлы
 - Автоматическое применение патчей без изменения upstream кода
 
@@ -10,23 +12,43 @@
 
 ```
 .
-├── vendor/                # Внешние зависимости (git submodules)
-│   ├── openwrt/           # Submodule OpenWRT v24.10.4
-│   ├── amneziawg/         # Submodule AmneziaWG пакета
-│   └── zapret/            # Submodule Zapret v71
-├── patches/               # Патчи и DTS файлы
+├── vendor/                    # Внешние зависимости (git submodules)
+│   ├── openwrt/               # OpenWRT v24.10.4 (78b23a2)
+│   ├── amneziawg/             # AmneziaWG kernel module (ea2bf16)
+│   ├── zapret/                # Zapret v71 DPI bypass (02badb3)
+│   └── luci-theme-argon/      # Argon theme for LuCI
+├── patches/                   # Патчи, DTS файлы, и LuCI оверлеи
 │   ├── mediatek/
 │   │   ├── 001-add-uboost-3000.patch
 │   │   └── dts/
 │   │       └── mt7981b-uboost-3000.dts
+│   ├── luci/                  # LuCI меню (7 файлов)
+│   │   ├── luci-mod-status/   # Скрыто: Firewall, Logs, Processes
+│   │   ├── luci-mod-system/   # Скрыто: System, SSH, Startup
+│   │   ├── luci-mod-network/  # Скрыто: Switch, Routes
+│   │   └── README.md
 │   └── README.md
-├── configs/               # Конфигурации для устройств
+├── configs/                   # Конфигурации устройств
 │   ├── config-uboost-1800
-│   └── config-uboost-3000
-├── files/                 # Кастомные файлы для прошивки
-├── Dockerfile             # Docker образ для сборки
-├── Makefile               # Автоматизация сборки
-└── .config                # Конфигурация по умолчанию
+│   ├── config-uboost-3000
+│   └── README.md
+├── files/                     # Кастомные файлы (overlay)
+│   ├── etc/config/network
+│   └── package/               # Кастомные OpenWRT пакеты (5 штук)
+│       ├── custom-theme       # Кастомизация темы Argon
+│       ├── uboost-custom-menu
+│       ├── uboost-integration
+│       ├── uboost-rename
+│       └── uboost-router-api
+├── output/                    # Артефакты сборки (gitignored)
+│   └── mediatek/filogic/      # Собранные образы прошивок
+├── .claude/                   # Claude Code настройки
+├── .gitignore                 # Исключения git (output/, *.bin, и т.д.)
+├── Dockerfile                 # Docker образ для сборки
+├── Makefile                   # Система сборки
+├── .config                    # Конфигурация по умолчанию
+├── CLAUDE.md                  # Инструкции для Claude Code
+└── README.md                  # Этот файл
 ```
 
 ## Быстрый старт
@@ -74,13 +96,15 @@ make -j$(nproc)   # Собрать
 ### Команды Makefile
 
 ```bash
-make help          # Показать справку
-make build         # Собрать Docker образ
-make run           # Собрать OpenWRT с .config
-make shell         # Открыть shell в контейнере
-make clean         # Удалить Docker образ
-make uboost-1800   # Собрать для Uboost 1800
-make uboost-3000   # Собрать для Uboost 3000
+make help            # Показать справку
+make build           # Собрать Docker образ
+make run             # Собрать OpenWRT с .config
+make shell           # Открыть shell в контейнере
+make clean           # Удалить Docker образ
+make clean-submodule # Очистить OpenWRT submodule
+make clean-output    # Очистить директорию с артефактами сборки
+make uboost-1800     # Собрать для Uboost 1800
+make uboost-3000     # Собрать для Uboost 3000
 ```
 
 ### Выбор конфигурации
@@ -160,20 +184,52 @@ make run DEVICE=my-device
 
 ## Результаты сборки
 
-После успешной сборки образы находятся в:
+После успешной сборки артефакты **автоматически копируются** в директорию `output/`:
+
 ```
-openwrt/bin/targets/mediatek/filogic/
-├── openwrt-*-sysupgrade.bin    # Для обновления
-└── openwrt-*-factory.bin       # Для первой установки
+output/
+└── mediatek/filogic/
+    ├── openwrt-mediatek-filogic-<device>-squashfs-sysupgrade.bin    # Для обновления
+    ├── openwrt-mediatek-filogic-<device>-squashfs-factory.bin       # Для первой установки
+    ├── sha256sums                                                    # Контрольные суммы
+    ├── openwrt-mediatek-filogic-<device>.manifest                   # Список пакетов
+    └── packages/                                                     # Собранные .ipk пакеты
+```
+
+**Важно**: Директория `output/` исключена из git (в `.gitignore`), поэтому собранные образы не попадут в репозиторий.
+
+Пример для Uboost 3000:
+- `output/mediatek/filogic/openwrt-mediatek-filogic-uboost-3000-squashfs-sysupgrade.bin`
+- `output/mediatek/filogic/openwrt-mediatek-filogic-uboost-3000-squashfs-factory.bin`
+
+### Очистка артефактов
+
+```bash
+# Удалить все собранные образы
+make clean-output
 ```
 
 ## Переменные окружения
 
+### Makefile переменные
 ```makefile
-DEVICE        # Имя устройства (config-<DEVICE>)
-IMAGE_NAME    # Имя Docker образа (owrt-builder)
-NOW           # Timestamp для SOURCE_DATE_EPOCH
-VERSION       # Версия сборки
+DEVICE              # Имя устройства для config-<DEVICE> (опционально)
+IMAGE_NAME          # Имя Docker образа (owrt-builder)
+CONTAINER_NAME      # Имя контейнера (owrt-builder)
+WORKDIR             # Рабочая директория OpenWRT
+AWGDIR              # Директория AmneziaWG
+ZAPRETDIR           # Директория Zapret
+PATCHDIR            # Директория с патчами
+CONFIGDIR           # Директория с конфигами
+OUTPUTDIR           # Директория для артефактов сборки (output/)
+```
+
+### Docker build переменные
+```bash
+SOURCE_DATE_EPOCH=<timestamp>      # Для воспроизводимых сборок
+REVISION=custom                     # Метка ревизии
+VERSION=250511-r71                  # Версия сборки
+FORCE_UNSAFE_CONFIGURE=1            # Для сборки от non-root
 ```
 
 ## Требования
@@ -188,9 +244,15 @@ VERSION       # Версия сборки
 
 ### Патч не применяется
 ```bash
-# Проверьте, что патч создан правильно
-cd openwrt
-patch -p1 --dry-run < ../patches/mediatek/001-add-uboost-3000.patch
+# Проверьте правильность патча
+cd vendor/openwrt
+patch -p1 --dry-run < ../../patches/mediatek/001-add-uboost-3000.patch
+
+# Если патч устарел после обновления submodule, создайте новый
+cd vendor/openwrt
+# Внесите изменения вручную
+git diff > ../../patches/mediatek/001-add-uboost-3000.patch
+git reset --hard HEAD
 ```
 
 ### Config file not found
@@ -198,14 +260,58 @@ patch -p1 --dry-run < ../patches/mediatek/001-add-uboost-3000.patch
 # Проверьте наличие конфига
 ls -la configs/config-uboost-3000
 
-# Или используйте дефолтный
+# Список доступных конфигов
+make help
+
+# Используйте дефолтный .config
 make run
 ```
 
-### Submodules пустые
+### Submodules пустые или устаревшие
 ```bash
+# Инициализация всех submodules
 git submodule update --init --recursive
-# Все submodules находятся в vendor/
+
+# Обновление до последних версий
+git submodule update --remote --merge
+
+# Проверка статуса
+git submodule status
+```
+
+### Submodule в dirty состоянии
+```bash
+# Очистка OpenWRT submodule
+make clean-submodule
+
+# Ручная очистка
+cd vendor/openwrt && git reset --hard HEAD && git clean -fd
+```
+
+### Docker permission denied
+```bash
+# Убедитесь что пользователь в группе docker
+sudo usermod -aG docker $USER
+newgrp docker
+
+# Или запускайте с sudo
+sudo make build
+sudo make run
+```
+
+### Сборка падает с ошибками компиляции
+```bash
+# Очистите и пересоберите Docker образ
+make clean
+make build
+
+# Проверьте logs
+docker logs owrt-builder
+
+# Запустите shell для отладки
+make shell
+cd /vendor
+make V=s  # Verbose output
 ```
 
 ## Лицензия
@@ -215,9 +321,34 @@ git submodule update --init --recursive
 - AmneziaWG: GPL-2.0
 - Zapret: Собственная лицензия
 
+## Дополнительная информация
+
+### Версии компонентов
+- **OpenWRT**: v24.10.4 (commit: 78b23a2)
+- **AmneziaWG**: master (commit: ea2bf16)
+- **Zapret**: v71 (commit: 02badb3)
+
+### Размеры образов
+- Uboost 3000: ~49 MB (kernel + rootfs squashfs)
+- Image size limit: 49152k (настраивается в конфиге)
+
+### Поддерживаемые устройства
+1. **Uboost 3000** - MT7981B SoC, 2.5G Ethernet, MT7915E WiFi
+2. **Uboost 1800** - базовая конфигурация
+
 ## Полезные ссылки
 
+### Документация
 - [OpenWRT Documentation](https://openwrt.org/docs/start)
-- [AmneziaWG](https://github.com/amnezia-vpn/amneziawg-linux-kernel-module)
-- [Zapret](https://github.com/bol-van/zapret)
+- [OpenWRT Build System](https://openwrt.org/docs/guide-developer/build-system/start)
 - [MediaTek Filogic Platform](https://openwrt.org/docs/techref/targets/mediatek)
+- [Device Tree Reference](https://www.kernel.org/doc/Documentation/devicetree/)
+
+### Компоненты проекта
+- [AmneziaWG Linux Kernel Module](https://github.com/amnezia-vpn/amneziawg-linux-kernel-module)
+- [Zapret DPI Bypass](https://github.com/bol-van/zapret)
+- [MT7981 Datasheet](https://www.mediatek.com/products/home-networking/mediatek-filogic-820)
+
+### Сообщество
+- [OpenWRT Forum](https://forum.openwrt.org/)
+- [OpenWRT Wiki](https://openwrt.org/)

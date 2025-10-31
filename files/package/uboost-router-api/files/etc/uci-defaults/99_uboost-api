@@ -1,0 +1,32 @@
+#!/bin/sh
+
+# Инициализация конфигов uboost-router если не существуют
+if [ ! -s /etc/config/uboost-router ]; then
+    uci import uboost-router << 'EOR'
+config main 'uboost-router'
+    option router_id ''
+    option registered '0'
+    option model 'unknown'
+
+EOR
+    uci commit uboost-router
+fi
+
+# Инициализация конфигов uboost-vpn если не существуют
+if [ ! -s /etc/config/uboost-vpn ]; then
+    uci import uboost-vpn << 'EOV'
+config main 'uboost-vpn'  
+    option enabled '0'
+    option wg_private_key ''
+    option wg_public_key ''
+    option wg_address ''
+
+EOV
+    uci commit uboost-vpn
+fi
+
+# Убедимся что файлы созданы
+touch /etc/config/uboost-router
+touch /etc/config/uboost-vpn
+
+exit 0

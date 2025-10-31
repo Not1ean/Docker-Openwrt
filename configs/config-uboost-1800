@@ -83,9 +83,9 @@ CONFIG_PACKAGE_rpcd-mod-luci=y
 CONFIG_PACKAGE_rpcd-mod-rrdns=y
 CONFIG_PACKAGE_rpcd-mod-ucode=y
 CONFIG_PACKAGE_uboost-custom-menu=y
-CONFIG_PACKAGE_uboot-integration=y
-CONFIG_PACKAGE_uboot-rename=y
-CONFIG_PACKAGE_uboot-router-api=y
+CONFIG_PACKAGE_uboost-integration=y
+CONFIG_PACKAGE_uboost-rename=y
+CONFIG_PACKAGE_uboost-router-api=y
 CONFIG_PACKAGE_ucode-mod-html=y
 CONFIG_PACKAGE_ucode-mod-lua=y
 CONFIG_PACKAGE_ucode-mod-math=y
@@ -96,3 +96,7 @@ CONFIG_PACKAGE_xtables-nft=y
 CONFIG_PACKAGE_zapret=y
 CONFIG_PACKAGE_zlib=y
 # CONFIG_PACKAGE_kmod-crypto-kpp is not set
+
+# Rootfs configuration
+# CONFIG_TARGET_ROOTFS_INITRAMFS is not set
+CONFIG_TARGET_ROOTFS_SQUASHFS=y

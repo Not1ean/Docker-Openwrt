@@ -7,3 +7,6 @@
 [submodule "zapret"]
 	path = vendor/zapret
 	url = git@github.com:bol-van/zapret.git
+[submodule "vendor/luci-theme-argon"]
+	path = vendor/luci-theme-argon
+	url = https://github.com/jerrykuku/luci-theme-argon.git

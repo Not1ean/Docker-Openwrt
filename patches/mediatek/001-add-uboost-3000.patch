@@ -1,6 +1,6 @@
 --- a/target/linux/mediatek/image/filogic.mk
 +++ b/target/linux/mediatek/image/filogic.mk
-@@ -1600,3 +1600,20 @@ define Device/zyxel_nwa50ax-pro
+@@ -2127,3 +2127,21 @@ define Device/zyxel_nwa50ax-pro
    IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
  endef
  TARGET_DEVICES += zyxel_nwa50ax-pro
@@ -17,7 +17,7 @@
 +  PAGESIZE := 2048
 +  IMAGE_SIZE := 49152k
 +  KERNEL_IN_UBI := 1
-+  IMAGES += factory.bin
++  IMAGES := sysupgrade.bin factory.bin
 +  IMAGE/factory.bin := append-ubi | check-size $$$$(IMAGE_SIZE)
 +  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
 +endef
