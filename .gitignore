@@ -1,8 +1,12 @@
 # Build output directory
 output/
+artifacts/
+release/
 
 # Build logs
 logs/
+build-*.log
+run-debug.log
 
 # OpenWRT build artifacts (if any leak outside vendor/)
 *.bin

@@ -352,3 +352,63 @@ make V=s  # Verbose output
 ### Сообщество
 - [OpenWRT Forum](https://forum.openwrt.org/)
 - [OpenWRT Wiki](https://openwrt.org/)
+
+## CI/CD и автоматические релизы
+
+### GitHub Actions
+
+Проект поддерживает автоматическую сборку прошивок через GitHub Actions. При создании тега, система автоматически соберет все устройства и опубликует готовые образы в GitHub Releases.
+
+### Создание релиза
+
+**Автоматический релиз (рекомендуется):**
+
+```bash
+# Создайте и запушьте тег
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+GitHub Actions автоматически:
+1. Соберет прошивки для всех устройств (параллельно)
+2. Создаст релиз с тегом `v1.0.0`
+3. Загрузит все `.bin` файлы и checksums в релиз
+
+**Ручной запуск:**
+
+1. Перейдите в **Actions** → **Build OpenWRT Firmware**
+2. Нажмите **Run workflow**
+3. Введите имя тега (например, `v1.0.1`)
+4. Нажмите **Run workflow**
+
+### Артефакты релиза
+
+Каждый релиз содержит:
+
+**Прошивки для всех устройств:**
+- `openwrt-mediatek-filogic-uboost-1800-squashfs-factory.bin`
+- `openwrt-mediatek-filogic-uboost-1800-squashfs-sysupgrade.bin`
+- `openwrt-mediatek-filogic-uboost-3000-squashfs-factory.bin`
+- `openwrt-mediatek-filogic-uboost-3000-squashfs-sysupgrade.bin`
+
+**Контрольные суммы:**
+- `sha256sums-uboost-1800.txt` - для каждого устройства отдельно
+- `sha256sums-uboost-3000.txt`
+- `sha256sums-all.txt` - общий файл для всех прошивок
+
+**Build logs** доступны как артефакты workflow (хранятся 30 дней)
+
+### Версионирование
+
+Рекомендуется использовать [Semantic Versioning](https://semver.org/):
+
+```bash
+v1.0.0    # Major release (первый полноценный релиз)
+v1.1.0    # Minor update (новые функции)
+v1.1.1    # Patch release (исправления багов)
+v1.2.0-rc1 # Release candidate (предрелизная версия)
+```
+
+### Подробности
+
+См. полную документацию: [.github/workflows/README.md](.github/workflows/README.md)
