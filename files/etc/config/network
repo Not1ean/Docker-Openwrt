@@ -4,14 +4,13 @@ config interface 'loopback'
         option ipaddr '127.0.0.1'
         option netmask '255.0.0.0'
 
-config globals 'globals'
-        option ula_prefix 'fd94:a2dc:f4d::/48'
-
 config device
         option name 'br-lan'
         option type 'bridge'
-        list ports 'eth1'
-        list ports 'eth2'
+        list ports 'lan1'
+        list ports 'lan2'
+        list ports 'lan3'
+        list ports 'lan4'
 
 config interface 'lan'
         option device 'br-lan'
@@ -21,5 +20,5 @@ config interface 'lan'
         option ip6assign '60'
 
 config interface 'wan'
-    option device 'eth0'
+    option device 'lan0'
     option proto 'dhcp'

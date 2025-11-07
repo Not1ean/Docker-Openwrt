@@ -13,7 +13,7 @@ define Package/uboost-integration
   SECTION:=utils
   CATEGORY:=Uboost
   TITLE:=UBoost Services Integration
-  DEPENDS:=+kmod-amneziawg +amneziawg-tools +zapret +curl +ca-bundle
+  DEPENDS:=+kmod-amneziawg +amneziawg-tools +curl +ca-bundle
   PKGARCH:=all
 endef
 
