@@ -15,26 +15,30 @@ make uboost-3000              # Uboost 3000 (MT7981B)
 make uboost-1800              # Uboost 1800
 
 # Build with custom device config
-make run DEVICE=<device-name> # Uses configs/config-<device-name>
+make compile DEVICE=<device-name> # Uses configs/config-<device-name>
 
 # Build with default .config
-make run                      # Uses root .config file
+make compile                  # Uses root .config file
 
 # Interactive shell for menuconfig/manual builds
 make shell                    # Opens bash in container
+make run DEVICE=<device-name> # Prepared shell with config
 ```
 
 ### Available Makefile Targets
 ```bash
 make help               # Show all available targets and configs
 make build              # Build Docker image (owrt-builder)
-make run                # Build OpenWRT with config
-make shell              # Interactive shell in container
+make compile            # Build OpenWRT (non-interactive)
+make compile VERBOSE=1  # Build with detailed logging (OpenWRT V=s)
+make run                # Prepare env and open interactive shell
+make shell              # Bare interactive shell in container
 make clean              # Remove Docker image
 make clean-submodule    # Reset OpenWRT submodule to clean state
+make clean-full         # Full clean (including toolchain and build_dir)
 make clean-output       # Remove build artifacts from output directory
-make uboost-1800        # Shortcut: make run DEVICE=uboost-1800
-make uboost-3000        # Shortcut: make run DEVICE=uboost-3000
+make uboost-1800        # Shortcut: make compile DEVICE=uboost-1800
+make uboost-3000        # Shortcut: make compile DEVICE=uboost-3000
 ```
 
 ### Build Logging and Debugging
@@ -55,7 +59,7 @@ grep -i "error\|failed" $(ls -t logs/build-*.log | head -1)
 ```
 
 **Build Log Contents:**
-- Timestamped step-by-step progress (10 steps total)
+- Timestamped step-by-step progress (7 steps total for compile, 6 steps for run)
 - File operations (rsync, cp) with counts
 - Patch application results (success/failure per patch)
 - OpenWRT feeds update and installation
@@ -91,7 +95,7 @@ exit
 cp vendor/openwrt/.config configs/config-<device-name>
 
 # 5. Build with new config
-make run DEVICE=<device-name>
+make compile DEVICE=<device-name>
 ```
 
 ### Testing Single Components
@@ -126,9 +130,15 @@ make package/amneziawg/compile V=s
     - `uboost-integration` - Integration services for DPI and VPN
     - `uboost-rename` - Device naming customization
     - `uboost-router-api` - Router API and management interface
+- `logs/` - Build logs directory (git-ignored)
+  - `build-*.log` - Timestamped logs for each build
+  - `README.md` - Log management and troubleshooting guide
+- `output/` - Build artifacts directory (git-ignored)
+  - Firmware images (.bin files)
+  - Checksums and manifests
 
 ### Build Flow
-The build process (triggered by `make run` or device-specific targets) follows these steps:
+The build process (triggered by `make compile` or device-specific targets like `make uboost-3000`) follows these steps:
 
 1. **Config Selection**:
    - If `DEVICE` variable set: uses `configs/config-$(DEVICE)`
@@ -266,14 +276,14 @@ cp .config /configs/config-<device-name>  # Note: path is relative to container
 - No explicit copy step needed (volume mount handles it)
 
 ### Zapret
-- Copied explicitly during `make run`:
+- Copied explicitly during build (`make compile`):
   - Base package from `zapret/docs/compile/openwrt/package/zapret`
   - nfqws from `zapret/nfq/*`
   - tpws, mdig, ip2net directories
 - Components: nfqws, tpws, mdig, ip2net
 
 ### Argon Theme
-- Copied explicitly during `make run`:
+- Copied explicitly during build (`make compile`):
   - Entire theme directory from `vendor/luci-theme-argon/` → `vendor/openwrt/package/luci-theme-argon/`
 - Modern, responsive LuCI theme with dark mode support
 - Configured in device configs with `CONFIG_PACKAGE_luci-theme-argon=y`
@@ -463,7 +473,7 @@ grep -A10 -B10 "Error\|FAILED\|fatal" $(ls -t logs/build-*.log | head -1)
 make clean-submodule
 make clean
 make build
-make run VERBOSE=1  # or make uboost-3000 VERBOSE=1
+make compile VERBOSE=1  # or make uboost-3000 VERBOSE=1
 
 # 4. Interactive debugging (for advanced troubleshooting)
 make shell
@@ -493,7 +503,7 @@ cp .config /configs/config-<device>
 
 # 3. Test build
 exit
-make run DEVICE=<device>
+make compile DEVICE=<device>
 ```
 
 ## FAQ
@@ -511,7 +521,7 @@ A: Update the submodule (`cd vendor/openwrt && git checkout v24.10.5`), test tha
 A: Docker provides consistent build environment, isolates dependencies, and allows reproducible builds across different host systems.
 
 **Q: How do I add support for a new device?**
-A: Create a DTS file in `patches/mediatek/dts/`, create a patch for `filogic.mk`, create a config file, and build with `make run DEVICE=<device>`.
+A: Create a DTS file in `patches/mediatek/dts/`, create a patch for `filogic.mk`, create a config file, and build with `make compile DEVICE=<device>`.
 
 **Q: What if a patch fails to apply?**
 A: Patches are applied with `|| true` so builds continue. Check if device is properly added to menuconfig. For critical patches, manually apply and regenerate.

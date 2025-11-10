@@ -42,6 +42,9 @@
 │       └── uboost-router-api
 ├── output/                    # Артефакты сборки (gitignored)
 │   └── mediatek/filogic/      # Собранные образы прошивок
+├── logs/                      # Логи сборки (gitignored)
+│   ├── build-*.log            # Timestamped логи каждой сборки
+│   └── README.md              # Документация по логам
 ├── .claude/                   # Claude Code настройки
 ├── .gitignore                 # Исключения git (output/, *.bin, и т.д.)
 ├── Dockerfile                 # Docker образ для сборки
@@ -75,10 +78,10 @@ make uboost-3000
 make uboost-1800
 
 # С кастомным конфигом
-make run DEVICE=uboost-3000
+make compile DEVICE=uboost-3000
 
 # С дефолтным .config
-make run
+make compile
 ```
 
 ### 4. Интерактивный режим
@@ -98,10 +101,13 @@ make -j$(nproc)   # Собрать
 ```bash
 make help            # Показать справку
 make build           # Собрать Docker образ
-make run             # Собрать OpenWRT с .config
-make shell           # Открыть shell в контейнере
+make compile         # Собрать OpenWRT (неинтерактивно)
+make compile VERBOSE=1  # Собрать с детальным логированием (V=s)
+make run             # Подготовить окружение и открыть интерактивный shell
+make shell           # Открыть bare shell в контейнере
 make clean           # Удалить Docker образ
 make clean-submodule # Очистить OpenWRT submodule
+make clean-full      # Полная очистка (включая toolchain и build_dir)
 make clean-output    # Очистить директорию с артефактами сборки
 make uboost-1800     # Собрать для Uboost 1800
 make uboost-3000     # Собрать для Uboost 3000
@@ -109,20 +115,46 @@ make uboost-3000     # Собрать для Uboost 3000
 
 ### Выбор конфигурации
 
-#### Способ 1: Именованные цели
+#### Способ 1: Именованные цели (рекомендуется)
 ```bash
 make uboost-3000
 ```
 
 #### Способ 2: Переменная DEVICE
 ```bash
+# Для сборки
+make compile DEVICE=uboost-3000
+
+# Для интерактивного shell
 make run DEVICE=uboost-3000
 ```
 
 #### Способ 3: Дефолтный .config
 ```bash
-make run
+make compile
 ```
+
+### Логирование сборки
+
+Все сборки автоматически создают детальные логи в директории `logs/`:
+
+```bash
+# Стандартная сборка (краткий вывод)
+make uboost-3000
+
+# Детальная сборка (OpenWRT V=s режим)
+make uboost-3000 VERBOSE=1
+
+# Просмотр последнего лога
+less $(ls -t logs/build-*.log | head -1)
+
+# Поиск ошибок в логе
+grep -i "error\|failed" $(ls -t logs/build-*.log | head -1)
+```
+
+**Формат логов:** `logs/build-YYYYMMDD-HHMMSS.log`
+
+См. подробную документацию: [logs/README.md](logs/README.md)
 
 ## Конфигурации устройств
 
@@ -301,12 +333,19 @@ sudo make run
 
 ### Сборка падает с ошибками компиляции
 ```bash
+# Проверьте лог последней сборки
+less $(ls -t logs/build-*.log | head -1)
+
+# Найдите ошибки в логе
+grep -A10 "error:\|ERROR:" $(ls -t logs/build-*.log | head -1)
+
+# Пересоберите с детальным логированием
+make clean-submodule
+make uboost-3000 VERBOSE=1
+
 # Очистите и пересоберите Docker образ
 make clean
 make build
-
-# Проверьте logs
-docker logs owrt-builder
 
 # Запустите shell для отладки
 make shell
