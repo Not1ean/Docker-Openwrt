@@ -53,16 +53,30 @@ jobs:
         run: |
           mkdir -p artifacts/${{ matrix.device }}
 
-          # Copy firmware images (auto-detect platform: mediatek/filogic or ramips/mt7621)
-          find output -name "*.bin" -exec cp {} artifacts/${{ matrix.device }}/ \; 2>/dev/null || true
-          find output -name "sha256sums" -exec cp {} artifacts/${{ matrix.device }}/ \; 2>/dev/null || true
-          find output -name "*.manifest" -exec cp {} artifacts/${{ matrix.device }}/ \; 2>/dev/null || true
+          # Find and copy all firmware files from output directory
+          # This handles both mediatek/filogic and ramips/mt7621 platforms
+          if [ -d "output" ]; then
+            # Find the targets directory
+            TARGETS_DIR=$(find output -type d -name "targets" | head -1)
+            if [ -n "$TARGETS_DIR" ]; then
+              # Copy all bin, img, and trx firmware files
+              find "$TARGETS_DIR" \( -name "*.bin" -o -name "*.img" -o -name "*.trx" \) \
+                -exec cp -v {} artifacts/${{ matrix.device }}/ \; 2>&1 | tee -a build-${{ matrix.device }}.log
+
+              # Copy checksums
+              find "$TARGETS_DIR" -name "sha256sums" -exec cp -v {} artifacts/${{ matrix.device }}/ \; 2>&1 | tee -a build-${{ matrix.device }}.log
+
+              # Copy manifests
+              find "$TARGETS_DIR" -name "*.manifest" -exec cp -v {} artifacts/${{ matrix.device }}/ \; 2>&1 | tee -a build-${{ matrix.device }}.log
+            fi
+          fi
 
           # Copy build log
           cp build-${{ matrix.device }}.log artifacts/${{ matrix.device }}/
 
           # List artifacts
-          ls -lh artifacts/${{ matrix.device }}/
+          echo "=== Artifacts for ${{ matrix.device }} ===" | tee -a build-${{ matrix.device }}.log
+          ls -lh artifacts/${{ matrix.device }}/ | tee -a build-${{ matrix.device }}.log
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -95,8 +109,10 @@ jobs:
               device_name=$(basename "$artifact_dir" | sed 's/^openwrt-//')
               echo "Processing artifacts for: $device_name"
 
-              # Copy firmware files
+              # Copy all firmware files (.bin, .img, .trx)
               cp "$artifact_dir"/*.bin release/ 2>/dev/null || true
+              cp "$artifact_dir"/*.img release/ 2>/dev/null || true
+              cp "$artifact_dir"/*.trx release/ 2>/dev/null || true
 
               # Copy checksums with device prefix
               if [ -f "$artifact_dir/sha256sums" ]; then
@@ -105,10 +121,10 @@ jobs:
             fi
           done
 
-          # Generate combined checksums for all binaries
+          # Generate combined checksums for all firmware files
           cd release
-          if ls *.bin >/dev/null 2>&1; then
-            sha256sum *.bin > sha256sums-all.txt
+          if ls *.bin *.img *.trx >/dev/null 2>&1; then
+            sha256sum *.bin *.img *.trx 2>/dev/null > sha256sums-all.txt || true
           fi
 
           ls -lh
@@ -138,8 +154,15 @@ jobs:
             - Custom integrations
 
             ### Installation
+
+            **Firmware file formats by device:**
+            - **uboost-3000 (MediaTek)**: `.bin` files (factory.bin, sysupgrade.bin)
+            - **uboost-1800 (Ramips)**: `.bin` files (sysupgrade.bin)
+
+            **Usage:**
             - **factory.bin** - For initial installation via bootloader/recovery
             - **sysupgrade.bin** - For OTA upgrade from existing OpenWRT
+            - **.img/.trx** - Alternative formats (device-specific)
 
             ### Checksums
             - `sha256sums-all.txt` - Combined checksums for all firmware files
@@ -155,6 +178,8 @@ jobs:
             Commit: ${{ github.sha }}
           files: |
             release/*.bin
+            release/*.img
+            release/*.trx
             release/sha256sums*.txt
           draft: false
           prerelease: false
