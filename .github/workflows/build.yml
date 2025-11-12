@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest-m
     strategy:
       matrix:
-        device: [uboost-3000]
+        device: [uboost-3000, uboost-1800]
 
     steps:
       - name: Checkout repository
@@ -53,12 +53,10 @@ jobs:
         run: |
           mkdir -p artifacts/${{ matrix.device }}
 
-          # Copy firmware images
-          if [ -d "output/mediatek/filogic" ]; then
-            cp output/mediatek/filogic/*.bin artifacts/${{ matrix.device }}/ 2>/dev/null || true
-            cp output/mediatek/filogic/sha256sums artifacts/${{ matrix.device }}/ 2>/dev/null || true
-            cp output/mediatek/filogic/*.manifest artifacts/${{ matrix.device }}/ 2>/dev/null || true
-          fi
+          # Copy firmware images (auto-detect platform: mediatek/filogic or ramips/mt7621)
+          find output -name "*.bin" -exec cp {} artifacts/${{ matrix.device }}/ \; 2>/dev/null || true
+          find output -name "sha256sums" -exec cp {} artifacts/${{ matrix.device }}/ \; 2>/dev/null || true
+          find output -name "*.manifest" -exec cp {} artifacts/${{ matrix.device }}/ \; 2>/dev/null || true
 
           # Copy build log
           cp build-${{ matrix.device }}.log artifacts/${{ matrix.device }}/
