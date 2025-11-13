@@ -53,23 +53,17 @@ jobs:
         run: |
           mkdir -p artifacts/${{ matrix.device }}
 
-          # Find and copy all firmware files from output directory
-          # This handles both mediatek/filogic and ramips/mt7621 platforms
-          if [ -d "output" ]; then
-            # Find the targets directory
-            TARGETS_DIR=$(find output -type d -name "targets" | head -1)
-            if [ -n "$TARGETS_DIR" ]; then
-              # Copy all bin, img, and trx firmware files
-              find "$TARGETS_DIR" \( -name "*.bin" -o -name "*.img" -o -name "*.trx" \) \
-                -exec cp -v {} artifacts/${{ matrix.device }}/ \; 2>&1 | tee -a build-${{ matrix.device }}.log
+          # Copy all firmware files directly from output directory
+          # Supports both mediatek/filogic and ramips/mt7621 platforms
+          echo "Searching for firmware files in output directory..." | tee -a build-${{ matrix.device }}.log
+          find output \( -name "*.bin" -o -name "*.img" -o -name "*.trx" \) \
+            -exec cp -v {} artifacts/${{ matrix.device }}/ \; 2>&1 | tee -a build-${{ matrix.device }}.log
 
-              # Copy checksums
-              find "$TARGETS_DIR" -name "sha256sums" -exec cp -v {} artifacts/${{ matrix.device }}/ \; 2>&1 | tee -a build-${{ matrix.device }}.log
+          # Copy checksums
+          find output -name "sha256sums" -exec cp -v {} artifacts/${{ matrix.device }}/ \; 2>&1 | tee -a build-${{ matrix.device }}.log
 
-              # Copy manifests
-              find "$TARGETS_DIR" -name "*.manifest" -exec cp -v {} artifacts/${{ matrix.device }}/ \; 2>&1 | tee -a build-${{ matrix.device }}.log
-            fi
-          fi
+          # Copy manifests
+          find output -name "*.manifest" -exec cp -v {} artifacts/${{ matrix.device }}/ \; 2>&1 | tee -a build-${{ matrix.device }}.log
 
           # Copy build log
           cp build-${{ matrix.device }}.log artifacts/${{ matrix.device }}/
