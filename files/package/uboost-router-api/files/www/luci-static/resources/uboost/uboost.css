@@ -1,236 +1,652 @@
-/* Uboost Module Styles */
-.uboost-container {
-    font-family: 'Open Runde', sans-serif;
+<style>
+.uboost-dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
     padding: 20px;
 }
 
-.uboost-status-card {
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 20px;
-    border-left: 4px solid #FF0930;
-    background: white;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+.cbi-section {
+    margin-bottom: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-.uboost-status-header {
-    color: #FF0930;
-    font-size: 1.2em;
-    margin-bottom: 15px;
-    font-weight: bold;
+.cbi-section h3 {
+    margin: 0 0 24px 0;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #f1f5f9;
+    color: #1e293b;
+    font-size: 20px;
+    font-weight: 600;
 }
 
-.uboost-status-item {
-    display: flex;
-    justify-content: space-between;
-    padding: 8px 0;
-    border-bottom: 1px solid #f0f0f0;
+/* ОСНОВНАЯ GRID СЕТКА */
+.cbi-value {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    grid-template-rows: 50px;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid #f1f5f9;
 }
 
-.uboost-status-item:last-child {
+.cbi-value:last-child {
     border-bottom: none;
 }
 
-.uboost-status-label {
+.cbi-value-title {
     font-weight: 500;
-    color: #666;
-}
-
-.uboost-status-value {
-    font-weight: bold;
-}
-
-.uboost-status-value.connected {
-    color: #4CAF50;
-}
-
-.uboost-status-value.disconnected {
-    color: #FF0930;
-}
-
-.uboost-status-value.active {
-    color: #4CAF50;
-}
-
-.uboost-status-value.inactive {
-    color: #FF9800;
-}
-
-.uboost-button {
-    background-color: #FF0930;
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-family: 'Open Runde', sans-serif;
+    color: #475569;
+    padding-right: 24px;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    margin: 0;
     font-size: 14px;
-    font-weight: 500;
-    transition: all 0.3s ease;
-    text-transform: none;
 }
 
-.uboost-button:hover {
-    background-color: #D60D0D;
-    color: #D9D9D9;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(214, 13, 13, 0.3);
+.cbi-value-field {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
 }
 
-.uboost-button:disabled {
-    background-color: rgba(255, 9, 48, 0.4);
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-}
-
-.uboost-button:active {
-    transform: translateY(0);
-}
-
-.uboost-input {
-    border: 1px solid #FF0930;
-    border-radius: 4px;
-    padding: 10px 12px;
-    font-family: 'Open Runde', sans-serif;
+/* БАЗОВЫЕ СТИЛИ ЭЛЕМЕНТОВ */
+.cbi-input-text {
+    padding: 0 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
     font-size: 14px;
-    width: 100%;
+    height: 40px;
+    width: 280px;
     box-sizing: border-box;
-    transition: all 0.3s ease;
+    transition: all 0.2s;
+    grid-row: 1;
 }
 
-.uboost-input:focus {
+.cbi-input-text:focus {
     outline: none;
-    box-shadow: 0 0 0 2px rgba(255, 9, 48, 0.2);
-    border-color: #FF0930;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.uboost-form-group {
-    margin-bottom: 20px;
-}
-
-.uboost-form-label {
-    display: block;
-    margin-bottom: 5px;
+.cbi-button {
+    padding: 0 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
     font-weight: 500;
-    color: #333;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+    white-space: nowrap;
+    height: 40px;
+    box-sizing: border-box;
+    grid-row: 1;
 }
 
-.uboost-alert {
-    padding: 12px 16px;
-    border-radius: 4px;
-    margin-bottom: 20px;
+.cbi-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.cbi-button-apply {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.cbi-button-apply:hover {
+    background: linear-gradient(135deg, #059669, #047857);
+}
+
+.cbi-button-action {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+}
+
+.cbi-button-action:hover {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+}
+
+.cbi-button-reset {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+    color: white;
+}
+
+.cbi-button-reset:hover {
+    background: linear-gradient(135deg, #4b5563, #374151);
+}
+
+.cbi-button-help {
+    background: linear-gradient(135deg, #06b6d4, #0891b2);
+    color: white;
+}
+
+.cbi-button-help:hover {
+    background: linear-gradient(135deg, #0891b2, #0e7490);
+}
+
+.cbi-button-positive {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.cbi-button-positive:hover {
+    background: linear-gradient(135deg, #059669, #047857);
+}
+
+/* ТЕКСТОВЫЕ ЭЛЕМЕНТЫ */
+.cbi-value-field > span {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    grid-row: 1;
+}
+
+/* СТАТУСЫ */
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 600;
+    padding: 0 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    height: 32px;
+    box-sizing: border-box;
+    grid-row: 1;
+}
+
+.status-active { 
+    background: #dcfce7; 
+    color: #166534; 
+    border: 1px solid #bbf7d0;
+}
+
+.status-warning { 
+    background: #fef3c7; 
+    color: #92400e; 
+    border: 1px solid #fde68a;
+}
+
+.status-error { 
+    background: #fee2e2; 
+    color: #991b1b; 
+    border: 1px solid #fecaca;
+}
+
+.status-unknown { 
+    background: #f1f5f9; 
+    color: #475569; 
+    border: 1px solid #e2e8f0;
+}
+
+.status-disconnected { 
+    background: #fee2e2; 
+    color: #991b1b; 
+    border: 1px solid #fecaca;
+}
+
+.status-success { 
+    background: #dcfce7; 
+    color: #166534; 
+    border: 1px solid #bbf7d0;
+}
+
+/* ОСОБЫЕ СЛУЧАИ - МНОГОСТРОЧНЫЕ БЛОКИ */
+.cbi-value.multi-line {
+    grid-template-rows: auto;
+    align-items: start;
+    padding: 12px 0;
+}
+
+.cbi-value.multi-line .cbi-value-title {
+    align-items: flex-start;
+    padding-top: 8px;
+}
+
+.cbi-value.multi-line .cbi-value-field {
+    align-items: start;
+}
+
+/* Блоки с кнопкой и описанием */
+.action-with-description {
+    display: grid;
+    grid-template-rows: 40px auto;
+    gap: 4px;
+    grid-row: 1 / span 2;
+}
+
+.action-with-description .cbi-button {
+    grid-row: 1;
+}
+
+.action-with-description .cbi-value-description {
+    grid-row: 2;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.3;
+    margin: 0;
+    padding: 0;
+    height: auto;
+}
+
+/* Блоки с статусом и кнопкой */
+.status-with-button {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    align-items: center;
+    gap: 12px;
+    grid-row: 1;
+}
+
+/* СОГЛАШЕНИЕ */
+.terms-agreement {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    grid-row: 1;
+}
+
+.terms-agreement input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+.terms-agreement label {
+    color: #475569;
+    font-size: 14px;
+    cursor: pointer;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.terms-links {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    gap: 16px;
+    margin: 8px 0 0 0;
+    grid-row: 2;
+}
+
+.terms-link {
+    color: #3b82f6;
+    text-decoration: none;
+    font-size: 12px;
     font-weight: 500;
 }
 
-.uboost-alert.success {
-    background-color: #4CAF50;
-    color: white;
-    border: 1px solid #45a049;
+.terms-link:hover {
+    color: #2563eb;
+    text-decoration: underline;
 }
 
-.uboost-alert.error {
-    background-color: #FF0930;
-    color: white;
-    border: 1px solid #D60D0D;
+/* ОСТАЛЬНЫЕ СТИЛИ */
+.alert {
+    padding: 16px;
+    border-radius: 8px;
+    margin: 12px 0;
+    border-left: 4px solid;
+    line-height: 1.5;
 }
 
-.uboost-alert.warning {
-    background-color: #FF9800;
-    color: white;
-    border: 1px solid #F57C00;
+.alert-success {
+    background: #f0fdf4;
+    border-color: #22c55e;
+    color: #166534;
 }
 
-.uboost-loading {
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    border: 2px solid #f3f3f3;
-    border-top: 2px solid #FF0930;
+.alert-error {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #991b1b;
+}
+
+.alert-warning {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+}
+
+.youtube-description,
+.network-description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.otp-description {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.5;
+    background: #f8fafc;
+    padding: 16px;
+    border-radius: 8px;
+    border-left: 4px solid #3b82f6;
+}
+
+.support-info {
+    background: #f0f9ff;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #0ea5e9;
+}
+
+.support-info p {
+    margin-bottom: 16px;
+    color: #0f172a;
+    line-height: 1.6;
+}
+
+.vpn-details {
+    background: #f8fafc;
+    padding: 16px;
+    border-radius: 8px;
+    border-left: 4px solid #3b82f6;
+}
+
+.vpn-details div {
+    margin: 6px 0;
+    font-size: 14px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.vpn-details strong {
+    color: #374151;
+    min-width: 80px;
+    font-weight: 600;
+}
+
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.modal-content h3 {
+    margin: 0 0 16px 0;
+    color: #1e293b;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.modal-content ul {
+    margin: 16px 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.modal-content li {
+    margin: 8px 0;
+    padding: 4px 0;
+    display: flex;
+    align-items: center;
+}
+
+.modal-content a {
+    color: #3b82f6;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.modal-content a:hover {
+    text-decoration: underline;
+}
+
+.modal-actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    gap: 12px;
+    margin-top: 20px;
+    align-items: center;
+}
+
+/* АДАПТИВНОСТЬ */
+@media (max-width: 768px) {
+    .uboost-dashboard {
+        padding: 16px;
+    }
+    
+    .cbi-section {
+        padding: 20px;
+    }
+    
+    .cbi-value {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        gap: 8px;
+        padding: 12px 0;
+    }
+    
+    .cbi-value-title {
+        padding-right: 0;
+        height: auto;
+    }
+    
+    .cbi-value-field {
+        grid-auto-flow: row;
+        gap: 8px;
+        height: auto;
+    }
+    
+    .action-with-description {
+        grid-template-rows: auto auto;
+    }
+    
+    .cbi-input-text {
+        width: 100%;
+    }
+    
+    .cbi-button {
+        width: 100%;
+    }
+    
+    .terms-links {
+        grid-auto-flow: row;
+        gap: 8px;
+    }
+    
+    .modal-actions {
+        grid-auto-flow: row;
+        gap: 8px;
+    }
+}
+
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+    position: relative;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid transparent;
+    border-top: 2px solid currentColor;
     border-radius: 50%;
-    animation: uboost-spin 1s linear infinite;
-    margin-right: 10px;
+    animation: spin 1s linear infinite;
 }
 
-@keyframes uboost-spin {
+@keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
 
-.uboost-flex {
-    display: flex;
-    gap: 15px;
-    align-items: center;
+/* Стили для модуля обновления */
+#update-progress {
+    margin: 15px 0;
 }
 
-.uboost-flex-between {
+.progress-bar {
+    background: #e2e8f0;
+    border-radius: 10px;
+    height: 20px;
+    margin: 10px 0;
+}
+
+.progress-fill {
+    background: #3b82f6;
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.3s;
+}
+
+/* Стили для модуля Wi-Fi */
+.wifi-block {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border-left: 4px solid #3b82f6;
+}
+
+.wifi-block h4 {
+    margin: 0 0 8px 0;
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.wifi-description {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.wifi-networks-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wifi-network-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding: 12px 16px;
+    background: white;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
 }
 
-.uboost-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
-    margin-bottom: 20px;
+.wifi-network-info {
+    flex: 1;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .uboost-container {
-        padding: 10px;
-    }
-    
-    .uboost-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .uboost-flex-between {
-        flex-direction: column;
-        gap: 10px;
-        align-items: stretch;
-    }
+.wifi-ssid {
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 4px;
 }
 
-/* Registration specific styles */
-.uboost-registration-form {
-    max-width: 400px;
-    margin: 0 auto;
+.wifi-band {
+    font-size: 12px;
+    color: #64748b;
 }
 
-.uboost-otp-input {
-    text-align: center;
-    font-size: 18px;
-    letter-spacing: 2px;
+.wifi-network-status {
+    margin-left: 16px;
 }
 
-/* VPN status specific */
-.uboost-vpn-status {
+.wifi-management-item {
     display: flex;
-    align-items: center;
-    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
 }
 
-.uboost-vpn-indicator {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    display: inline-block;
+.wifi-management-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
 }
 
-.uboost-vpn-indicator.connected {
-    background-color: #4CAF50;
-    animation: uboost-pulse 2s infinite;
+.wifi-management-label {
+    width: 200px;
+    font-weight: 600;
+    color: #374151;
+    padding-right: 20px;
 }
 
-.uboost-vpn-indicator.disconnected {
-    background-color: #FF0930;
+.wifi-management-content {
+    flex: 1;
 }
 
-@keyframes uboost-pulse {
-    0% { opacity: 1; }
-    50% { opacity: 0.5; }
-    100% { opacity: 1; }
+.password-change-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 400px;
 }
+
+@media (max-width: 768px) {
+    .wifi-management-item {
+        flex-direction: column;
+    }
+    
+    .wifi-management-label {
+        width: 100%;
+        padding-right: 0;
+        margin-bottom: 8px;
+    }
+    
+    .wifi-network-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    
+    .wifi-network-status {
+        margin-left: 0;
+    }
+    
+    .password-change-form {
+        max-width: 100%;
+    }
+}
+
+</style>

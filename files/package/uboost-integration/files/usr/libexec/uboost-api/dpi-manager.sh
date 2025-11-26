@@ -1,7 +1,6 @@
 #!/bin/sh
 
 # DPI Manager for Zapret integration
-# ИСПРАВЛЕНО: правильный путь к functions.sh
 [ -f /usr/libexec/uboost-api/functions.sh ] && . /usr/libexec/uboost-api/functions.sh
 
 log() {
@@ -9,15 +8,27 @@ log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1"
 }
 
-set_config_value() {
+set_integration_config() {
     local key="$1"
     local value="$2"
     uci set uboost-integration.config.${key}="${value}" 2>/dev/null
     uci commit uboost-integration 2>/dev/null
 }
 
+get_integration_config() {
+    local key="$1"
+    uci get uboost-integration.config.${key} 2>/dev/null || echo ""
+}
+
 enable_dpi() {
     log "Enabling DPI (Zapret) for YouTube..."
+    
+    # Проверяем согласие на использование DPI
+    local dpi_auto_enable=$(get_integration_config dpi_auto_enable)
+    if [ "$dpi_auto_enable" != "1" ]; then
+        log "DPI auto-enable is disabled in configuration"
+        return 1
+    fi
     
     # Включаем Zapret
     if [ -f /etc/init.d/zapret ]; then
@@ -35,7 +46,7 @@ enable_dpi() {
         log "YouTube blocking enabled via Zapret"
     fi
     
-    set_config_value dpi_status "enabled"
+    set_integration_config dpi_status "enabled"
     return 0
 }
 
@@ -47,7 +58,7 @@ disable_dpi() {
         /etc/init.d/zapret disable
     fi
     
-    set_config_value dpi_status "disabled"
+    set_integration_config dpi_status "disabled"
 }
 
 check_dpi_status() {

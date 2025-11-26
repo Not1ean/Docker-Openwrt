@@ -1,32 +1,39 @@
 #!/bin/sh
 
-# Инициализация конфигов uboost-router если не существуют
-if [ ! -s /etc/config/uboost-router ]; then
-    uci import uboost-router << 'EOR'
-config main 'uboost-router'
-    option router_id ''
-    option registered '0'
-    option model 'unknown'
+# UBoost System Fixes
+# Исправления для корректной работы UBoost системы
 
-EOR
+# Создаем правильную структуру конфига uboost-router
+if [ -f /etc/config/uboost-router ]; then
+    # Удаляем старые некорректные секции если есть
+    uci delete uboost-router.config.internet_status 2>/dev/null
+    uci delete uboost-router.current 2>/dev/null
+    uci delete uboost-router.networks 2>/dev/null
+    
+    # Создаем правильную структуру
+    if ! uci get uboost-router.@status[0] >/dev/null 2>&1; then
+        uci add uboost-router status
+        uci set uboost-router.@status[0].internet_status='unknown'
+        uci set uboost-router.@status[0].vpn_status='unknown'
+        uci set uboost-router.@status[0].youtube_status='disabled'
+        uci set uboost-router.@status[0].subscription_status='unknown'
+        uci set uboost-router.@status[0].last_check='0'
+    fi
+    
     uci commit uboost-router
 fi
 
-# Инициализация конфигов uboost-vpn если не существуют
-if [ ! -s /etc/config/uboost-vpn ]; then
-    uci import uboost-vpn << 'EOV'
-config main 'uboost-vpn'  
-    option enabled '0'
-    option wg_private_key ''
-    option wg_public_key ''
-    option wg_address ''
+# Очистка дублирующихся firewall зон
+for zone in $(uci show firewall | grep -E "(uboost_zone|vpn_zone)" | cut -d'=' -f1); do
+    uci delete "$zone" 2>/dev/null
+done
 
-EOV
-    uci commit uboost-vpn
+
+
+# Убеждаемся что device_id существует
+if [ -z "$(uci get uboost-router.@uboost[0].user_id 2>/dev/null)" ]; then
+    uci set uboost-router.@uboost[0].user_id="$(cat /proc/sys/kernel/random/uuid 2>/dev/null || echo "device-$(date +%s)")"
+    uci commit uboost-router
 fi
-
-# Убедимся что файлы созданы
-touch /etc/config/uboost-router
-touch /etc/config/uboost-vpn
 
 exit 0

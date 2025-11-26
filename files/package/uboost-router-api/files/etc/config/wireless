@@ -1,3 +1,5 @@
+# Конфигурация Wi-Fi сетей для UBoost роутера
+
 config wifi-device 'radio0'
     option type 'mac80211'
     option path 'platform/10300000.wmac'
@@ -7,14 +9,40 @@ config wifi-device 'radio0'
     option disabled '0'
     option country 'RU'
 
-config wifi-iface 'default_radio0'
+# === 2.4 GHz СЕТИ ===
+
+# Uboost 2.4G - чистый интернет
+config wifi-iface 'uboost_2g'
     option device 'radio0'
     option network 'lan'
     option mode 'ap'
-    option ssid 'UBoost-WiFi'
+    option ssid 'Uboost 2.4G'
     option encryption 'psk2'
     option key 'uboost12345678'
-    option isolate '0'
+    option isolate '1'
+    option disabled '0'
+
+# Uboost YouTube 2.4G - YouTube VPN доступ
+config wifi-iface 'uboost_youtube_2g'
+    option device 'radio0'
+    option network 'youtube'
+    option mode 'ap'
+    option ssid 'Uboost YouTube 2.4G'
+    option encryption 'psk2'
+    option key 'uboost12345678'
+    option isolate '1'
+    option disabled '0'
+
+# Uboost Premium 2.4G - полный VPN доступ
+config wifi-iface 'uboost_premium_2g'
+    option device 'radio0'
+    option network 'premium'
+    option mode 'ap'
+    option ssid 'Uboost Premium 2.4G'
+    option encryption 'psk2'
+    option key 'uboost12345678'
+    option isolate '1'
+    option disabled '0'
 
 config wifi-device 'radio1'
     option type 'mac80211'
@@ -25,11 +53,37 @@ config wifi-device 'radio1'
     option disabled '0'
     option country 'RU'
 
-config wifi-iface 'default_radio1'
+# === 5 GHz СЕТИ ===
+
+# Uboost 5G - чистый интернет
+config wifi-iface 'uboost_5g'
     option device 'radio1'
     option network 'lan'
     option mode 'ap'
-    option ssid 'UBoost-WiFi-5G'
+    option ssid 'Uboost 5G'
     option encryption 'psk2'
     option key 'uboost12345678'
-    option isolate '0'
+    option isolate '1'
+    option disabled '0'
+
+# Uboost YouTube 5G - YouTube VPN доступ
+config wifi-iface 'uboost_youtube_5g'
+    option device 'radio1'
+    option network 'youtube'
+    option mode 'ap'
+    option ssid 'Uboost YouTube 5G'
+    option encryption 'psk2'
+    option key 'uboost12345678'
+    option isolate '1'
+    option disabled '0'
+
+# Uboost Premium 5G - полный VPN доступ
+config wifi-iface 'uboost_premium_5g'
+    option device 'radio1'
+    option network 'premium'
+    option mode 'ap'
+    option ssid 'Uboost Premium 5G'
+    option encryption 'psk2'
+    option key 'uboost12345678'
+    option isolate '1'
+    option disabled '0'

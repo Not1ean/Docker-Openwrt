@@ -1,0 +1,38 @@
+#!/bin/sh /etc/rc.common
+
+# UBoost Integration Service Script
+# Description: UBoost services integration
+
+START=98
+STOP=15
+
+USE_PROCD=1
+
+boot() {
+    start
+}
+
+start_service() {
+    # Запускаем периодическую проверку статуса
+    /usr/libexec/uboost-api/payment-checker.sh check
+    
+    # Если устройство зарегистрировано, проверяем YouTube VPN
+    if uci get uboost-router.config.registration_status 2>/dev/null | grep -q "completed"; then
+        /usr/libexec/uboost-api/youtube-vpn-manager.sh status
+    fi
+    
+    # Если есть активная подписка, проверяем полный VPN
+    if uci get uboost-integration.config.subscription_status 2>/dev/null | grep -q "active"; then
+        /usr/libexec/uboost-integration/vpn-manager.sh status
+    fi
+}
+
+stop_service() {
+    # Останавливаем службы интеграции
+    [ -f /usr/libexec/uboost-integration/dpi-manager ] && /usr/libexec/uboost-integration/dpi-manager disable
+}
+
+reload_service() {
+    stop
+    start
+}

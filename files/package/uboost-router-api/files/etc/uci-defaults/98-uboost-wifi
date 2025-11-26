@@ -1,30 +1,103 @@
 #!/bin/sh
 
-# Initialize WiFi if no configuration exists
-if [ ! -s /etc/config/wireless ]; then
-    echo "Generating WiFi configuration..."
+# UBoost Wi-Fi Networks Setup
+
+# Проверяем и настраиваем Wi-Fi сети если нужно
+if [ -f /etc/config/wireless ]; then
+    # Удаляем стандартные сети
+    uci delete wireless.default_radio0 2>/dev/null
+    uci delete wireless.default_radio1 2>/dev/null
     
-    # Generate basic wireless config
-    cat > /etc/config/wireless << 'EOF'
-config wifi-device 'radio0'
-    option type 'mac80211'
-    option channel 'auto'
-    option band '2g'
-    option htmode 'HT20'
-    option disabled '0'
-    option country 'RU'
-
-config wifi-iface 'default_radio0'
-    option device 'radio0'
-    option network 'lan'
-    option mode 'ap'
-    option ssid 'UBoost-WiFi'
-    option encryption 'psk2'
-    option key 'uboost12345678'
-EOF
-
-    # Commit changes
+    # === 2.4 GHz СЕТИ ===
+    
+    # Uboost 2.4G - чистый интернет
+    if ! uci get wireless.uboost_2g >/dev/null 2>&1; then
+        uci set wireless.uboost_2g=wifi-iface
+        uci set wireless.uboost_2g.device='radio0'
+        uci set wireless.uboost_2g.network='lan'
+        uci set wireless.uboost_2g.mode='ap'
+        uci set wireless.uboost_2g.ssid='Uboost 2.4G'
+        uci set wireless.uboost_2g.encryption='psk2'
+        uci set wireless.uboost_2g.key='uboost12345678'
+        uci set wireless.uboost_2g.isolate='1'
+        uci set wireless.uboost_2g.disabled='0'
+    fi
+    
+    # Uboost YouTube 2.4G - YouTube VPN доступ
+    if ! uci get wireless.uboost_youtube_2g >/dev/null 2>&1; then
+        uci set wireless.uboost_youtube_2g=wifi-iface
+        uci set wireless.uboost_youtube_2g.device='radio0'
+        uci set wireless.uboost_youtube_2g.network='youtube'
+        uci set wireless.uboost_youtube_2g.mode='ap'
+        uci set wireless.uboost_youtube_2g.ssid='Uboost YouTube 2.4G'
+        uci set wireless.uboost_youtube_2g.encryption='psk2'
+        uci set wireless.uboost_youtube_2g.key='uboost12345678'
+        uci set wireless.uboost_youtube_2g.isolate='1'
+        uci set wireless.uboost_youtube_2g.disabled='0'
+    fi
+    
+    # Uboost Premium 2.4G - полный VPN доступ
+    if ! uci get wireless.uboost_premium_2g >/dev/null 2>&1; then
+        uci set wireless.uboost_premium_2g=wifi-iface
+        uci set wireless.uboost_premium_2g.device='radio0'
+        uci set wireless.uboost_premium_2g.network='premium'
+        uci set wireless.uboost_premium_2g.mode='ap'
+        uci set wireless.uboost_premium_2g.ssid='Uboost Premium 2.4G'
+        uci set wireless.uboost_premium_2g.encryption='psk2'
+        uci set wireless.uboost_premium_2g.key='uboost12345678'
+        uci set wireless.uboost_premium_2g.isolate='1'
+        uci set wireless.uboost_premium_2g.disabled='0'
+    fi
+    
+    # === 5 GHz СЕТИ ===
+    
+    # Uboost 5G - чистый интернет
+    if ! uci get wireless.uboost_5g >/dev/null 2>&1; then
+        uci set wireless.uboost_5g=wifi-iface
+        uci set wireless.uboost_5g.device='radio1'
+        uci set wireless.uboost_5g.network='lan'
+        uci set wireless.uboost_5g.mode='ap'
+        uci set wireless.uboost_5g.ssid='Uboost 5G'
+        uci set wireless.uboost_5g.encryption='psk2'
+        uci set wireless.uboost_5g.key='uboost12345678'
+        uci set wireless.uboost_5g.isolate='1'
+        uci set wireless.uboost_5g.disabled='0'
+    fi
+    
+    # Uboost YouTube 5G - YouTube VPN доступ
+    if ! uci get wireless.uboost_youtube_5g >/dev/null 2>&1; then
+        uci set wireless.uboost_youtube_5g=wifi-iface
+        uci set wireless.uboost_youtube_5g.device='radio1'
+        uci set wireless.uboost_youtube_5g.network='youtube'
+        uci set wireless.uboost_youtube_5g.mode='ap'
+        uci set wireless.uboost_youtube_5g.ssid='Uboost YouTube 5G'
+        uci set wireless.uboost_youtube_5g.encryption='psk2'
+        uci set wireless.uboost_youtube_5g.key='uboost12345678'
+        uci set wireless.uboost_youtube_5g.isolate='1'
+        uci set wireless.uboost_youtube_5g.disabled='0'
+    fi
+    
+    # Uboost Premium 5G - полный VPN доступ
+    if ! uci get wireless.uboost_premium_5g >/dev/null 2>&1; then
+        uci set wireless.uboost_premium_5g=wifi-iface
+        uci set wireless.uboost_premium_5g.device='radio1'
+        uci set wireless.uboost_premium_5g.network='premium'
+        uci set wireless.uboost_premium_5g.mode='ap'
+        uci set wireless.uboost_premium_5g.ssid='Uboost Premium 5G'
+        uci set wireless.uboost_premium_5g.encryption='psk2'
+        uci set wireless.uboost_premium_5g.key='uboost12345678'
+        uci set wireless.uboost_premium_5g.isolate='1'
+        uci set wireless.uboost_premium_5g.disabled='0'
+    fi
+    
+    # Активируем радио интерфейсы
+    uci set wireless.radio0.disabled='0'
+    uci set wireless.radio1.disabled='0'
+    
     uci commit wireless
+    
+    # Перезапускаем Wi-Fi
+    wifi reload
 fi
 
 exit 0

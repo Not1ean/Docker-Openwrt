@@ -1,7 +1,17 @@
+# UBoost Integration Configuration
+# Автоматическое управление сервисами
+
 config integration 'config'
     option dpi_auto_enable '1'
     option vpn_auto_configure '1'
     option payment_check_interval '3600'
+    option public_request_id ''  # Устанавливается после регистрации
+    option subscription_status 'unknown'
+    option full_vpn_status 'disabled'
+    option youtube_vpn_status 'disabled'
+    option network_health 'unknown'
+    option last_diagnostics '0'
+    option paid_until ''
 
 config dpi 'zapret'
     option enabled '0'
@@ -12,3 +22,9 @@ config vpn 'amneziawg'
     option enabled '0'
     option auto_start '1'
     option status 'disabled'
+
+# Конфигурация мониторинга
+config monitoring 'health'
+    option enabled '1'
+    option check_interval '300'
+    option auto_recover '1'

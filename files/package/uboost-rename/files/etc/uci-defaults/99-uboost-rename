@@ -4,27 +4,27 @@
 
 # System version files
 if [ -f "/etc/openwrt_release" ]; then
-    sed -i 's/OpenWRT/UBoost/g' /etc/openwrt_release
-    sed -i 's/openwrt.org/uboost.com/g' /etc/openwrt_release
-    sed -i "s/DISTRIB_DESCRIPTION=.*/DISTRIB_DESCRIPTION='UBoost Router OS'/g" /etc/openwrt_release
+    sed -i 's/OpenWRT/Uboost/g' /etc/openwrt_release
+    sed -i 's/openwrt.org/Uboost.com/g' /etc/openwrt_release
+    sed -i "s/DISTRIB_DESCRIPTION=.*/DISTRIB_DESCRIPTION='Uboost Router OS'/g" /etc/openwrt_release
 fi
 
 if [ -f "/etc/openwrt_version" ]; then
-    echo "UBoost" > /etc/openwrt_version
+    echo "Uboost" > /etc/openwrt_version
 fi
 
 if [ -f "/etc/banner" ]; then
-    sed -i 's/OpenWRT/UBoost/g' /etc/banner
+    sed -i 's/OpenWRT/Uboost/g' /etc/banner
 fi
 
 # LuCI configuration
 if [ -f "/etc/config/luci" ]; then
-    uci set luci.main.title='UBoost Router'
+    uci set luci.main.title='Uboost'
     uci commit luci
 fi
 
 # Hostname
-uci set system.@system[0].hostname='UBoost-Router'
+uci set system.@system[0].hostname='Uboost'
 uci commit system
 
 # Create custom issue file for SSH banner
@@ -44,7 +44,7 @@ EOF
 
 # Replace in motd if exists
 if [ -f "/etc/motd" ]; then
-    sed -i 's/OpenWRT/UBoost/g' /etc/motd
+    sed -i 's/OpenWRT/Uboost/g' /etc/motd
 fi
 
 exit 0

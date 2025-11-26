@@ -22,6 +22,19 @@
 		}
 	},
 
+
+	"admin/system/admin/password": {
+		"title": "Router Password",
+		"order": 1,
+		"action": {
+			"type": "view",
+			"path": "system/password"
+		},
+		"depends": {
+			"acl": [ "luci-mod-system-config" ]
+		}
+	},
+	
 	"admin/system/reboot": {
 		"title": "Reboot",
 		"order": 90,

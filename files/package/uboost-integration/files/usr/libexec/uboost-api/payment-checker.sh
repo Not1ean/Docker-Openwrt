@@ -1,7 +1,6 @@
 #!/bin/sh
 
 # Payment Status Checker
-# ИСПРАВЛЕНО: правильный путь к functions.sh
 [ -f /usr/libexec/uboost-api/functions.sh ] && . /usr/libexec/uboost-api/functions.sh
 
 log() {
@@ -9,41 +8,57 @@ log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1"
 }
 
-set_config_value() {
+set_integration_config() {
     local key="$1"
     local value="$2"
     uci set uboost-integration.config.${key}="${value}" 2>/dev/null
     uci commit uboost-integration 2>/dev/null
 }
 
-get_config_value() {
+get_integration_config() {
     local key="$1"
     uci get uboost-integration.config.${key} 2>/dev/null || echo ""
 }
 
 check_payment_status() {
-    log "Checking payment status..."
+    log "Checking payment status via get-request..."
     
-    local public_request_id=$(get_config_value public_request_id)
+    local public_request_id=$(get_integration_config public_request_id)
     
     if [ -z "$public_request_id" ]; then
         echo "not_registered"
         return 1
     fi
     
-    # Проверяем статус через API
-    local response=$(/usr/libexec/uboost-api/api-proxy.sh GET "/check-subscription")
+    # Используем get-request для проверки статуса
+    local response=$(/usr/libexec/uboost-api/api-proxy.sh GET "/router-api/v1/get-request")
     
-    local status=$(echo "$response" | grep -o '"status":"[^"]*"' | cut -d'"' -f4)
-    local paid_until=$(echo "$response" | grep -o '"expires_at":"[^"]*"' | cut -d'"' -f4)
-    
-    if [ "$status" = "active" ]; then
-        set_config_value subscription_status "active"
-        set_config_value paid_until "$paid_until"
-        echo "paid"
+    # Проверяем новый формат ответа используя универсальную функцию
+    if check_api_response "$response"; then
+        local simplified_status=$(extract_api_data "$response" "simplified_status")
+        local paid_until=$(extract_api_data "$response" "paid_until")
+        
+        log "Subscription status: $simplified_status"
+        
+        case "$simplified_status" in
+            "paid"|"trial")
+                set_integration_config subscription_status "active"
+                set_integration_config paid_until "$paid_until"
+                echo "paid"
+                ;;
+            "blocked")
+                set_integration_config subscription_status "blocked"
+                echo "blocked"
+                ;;
+            *)
+                set_integration_config subscription_status "inactive"
+                echo "unpaid"
+                ;;
+        esac
     else
-        set_config_value subscription_status "inactive"
-        echo "unpaid"
+        log "Failed to get payment status from API"
+        echo "unknown"
+        return 1
     fi
 }
 
@@ -52,7 +67,7 @@ case "$1" in
         check_payment_status
         ;;
     "status")
-        get_config_value subscription_status
+        get_integration_config subscription_status
         ;;
     *)
         echo "Usage: $0 [check|status]"

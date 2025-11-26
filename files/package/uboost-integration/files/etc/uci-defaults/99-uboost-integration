@@ -1,21 +1,38 @@
 #!/bin/sh
 
-# UBoost Services Integration Initialization
+# UBoost Integration Initialization
 
 # Создаем симлинки для сервисов если нужно
-[ -x /usr/bin/amneziawg ] || ln -sf /usr/sbin/amneziawg /usr/bin/amneziawg 2>/dev/null
 [ -x /usr/bin/zapret ] || ln -sf /usr/sbin/zapret /usr/bin/zapret 2>/dev/null
 
-# Настраиваем базовые правила firewall для VPN
-if [ -f /etc/config/firewall ] && ! uci get firewall.vpn_zone >/dev/null 2>&1; then
-    uci add firewall zone
-    uci set firewall.@zone[-1].name='vpn_zone'
-    uci set firewall.@zone[-1].input='REJECT'
-    uci set firewall.@zone[-1].output='ACCEPT'
-    uci set firewall.@zone[-1].forward='REJECT'
-    uci set firewall.@zone[-1].masq='1'
-    uci set firewall.@zone[-1].mtu_fix='1'
-    uci commit firewall
+# Создаем базовый конфиг интеграции если его нет
+if [ ! -f /etc/config/uboost-integration ]; then
+    uci import uboost-integration << 'EOF'
+config integration 'config'
+    option dpi_auto_enable '1'
+    option vpn_auto_configure '1'
+    option payment_check_interval '3600'
+    option public_request_id ''
+    option subscription_status 'unknown'
+    option full_vpn_status 'disabled'
+    option youtube_vpn_status 'disabled'
+
+config dpi 'zapret'
+    option enabled '0'
+    option youtube_blocking '1'
+    option status 'disabled'
+
+config vpn 'amneziawg'
+    option enabled '0'
+    option auto_start '1'
+    option status 'disabled'
+
+config monitoring 'health'
+    option enabled '1'
+    option check_interval '300'
+    option auto_recover '1'
+EOF
+    uci commit uboost-integration
 fi
 
 exit 0

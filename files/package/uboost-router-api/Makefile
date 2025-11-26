@@ -46,7 +46,7 @@ define Package/uboost-router-api/install
 	
 	# LuCI view
 	$(INSTALL_DIR) $(1)/usr/lib/lua/luci/view/uboost
-	$(INSTALL_DATA) ./files/usr/lib/lua/luci/view/uboost/main.htm $(1)/usr/lib/lua/luci/view/uboost/
+	$(INSTALL_DATA) ./files/usr/lib/lua/luci/view/uboost/dashboard.htm $(1)/usr/lib/lua/luci/view/uboost/
 	
 	# Исполняемые скрипты
 	$(INSTALL_DIR) $(1)/usr/libexec/uboost-api

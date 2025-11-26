@@ -1,6 +1,6 @@
 {
     "admin/uboost": {
-        "title": "Uboost", 
+        "title": "Naruzhu", 
         "order": 30,
         "children": {
             "admin/uboost/main": {

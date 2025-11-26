@@ -1,0 +1,1879 @@
+<%+header%>
+
+<div class="uboost-dashboard">
+    <style>
+    /* ОСНОВНЫЕ СТИЛИ */
+    .uboost-dashboard {
+        max-width: none;
+        margin: 0 auto;
+        padding: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        width: 99%;
+    }
+    
+    .uboost-section {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        backdrop-filter: blur(10px);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .uboost-section h3 {
+        margin: 0 0 20px 0;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #f1f5f9;
+        color: #1e293b;
+        font-size: 20px;
+        font-weight: 700;
+    }
+    
+    /* ТАБЛИЧНАЯ СЕТКА */
+    .uboost-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin: 0;
+        padding: 0;
+    }
+    
+    .uboost-table tr {
+        transition: all 0.2s ease;
+        margin: 0;
+        padding: 0;
+    }
+    
+    .uboost-table tr:hover {
+        background: rgba(59, 130, 246, 0.02);
+    }
+    
+    .uboost-table td {
+        margin: 0;
+        padding: 14px 0;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+        position: relative;
+    }
+    
+    .uboost-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .uboost-label {
+        width: 280px;
+        padding-right: 32px;
+        font-weight: 600;
+        color: #374151;
+        vertical-align: middle;
+        font-size: 15px;
+        letter-spacing: -0.01em;
+    }
+    
+    .uboost-content {
+        vertical-align: middle;
+    }
+    
+    .uboost-content-inline {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    
+    /* ЭЛЕМЕНТЫ ФОРМ */
+    .uboost-input {
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 15px;
+        height: 48px;
+        box-sizing: border-box;
+        min-width: 350px;
+        background: #ffffff;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-family: inherit;
+    }
+    
+    .uboost-input:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        transform: translateY(-1px);
+    }
+    
+    .uboost-input::placeholder {
+        color: #9ca3af;
+    }
+    
+    /* КНОПКИ */
+    .uboost-button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 48px;
+        box-sizing: border-box;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-family: inherit;
+        position: relative;
+        overflow: hidden;
+        color: white !important;
+    }
+    
+    .uboost-button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s;
+    }
+    
+    .uboost-button:hover::before {
+        left: 100%;
+    }
+    
+    .uboost-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        color: white !important;
+    }
+    
+    .uboost-button:active {
+        transform: translateY(0);
+    }
+    
+    .uboost-button-apply {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+    
+    .uboost-button-action {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+    }
+    
+    .uboost-button-reset {
+        background: linear-gradient(135deg, #6b7280, #4b5563);
+        color: white;
+        box-shadow: 0 4px 14px rgba(107, 114, 128, 0.3);
+    }
+    
+    .uboost-button-help {
+        background: linear-gradient(135deg, #06b6d4, #0891b2);
+        color: white;
+        box-shadow: 0 4px 14px rgba(6, 182, 212, 0.3);
+    }
+    
+    .uboost-button-positive {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+    
+    /* СТАТУСЫ */
+    .uboost-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .uboost-status::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    
+    .uboost-status:hover::before {
+        opacity: 1;
+    }
+    
+    .uboost-status-active { 
+        background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+        color: #166534; 
+        border: 1px solid #86efac;
+        box-shadow: 0 2px 8px rgba(34, 197, 94, 0.2);
+    }
+    
+    .uboost-status-warning { 
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #92400e; 
+        border: 1px solid #fcd34d;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+    }
+    
+    .uboost-status-error { 
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #991b1b; 
+        border: 1px solid #fca5a5;
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+    }
+    
+    .uboost-status-unknown { 
+        background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+        color: #475569; 
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 2px 8px rgba(100, 116, 139, 0.2);
+    }
+    
+    .uboost-status-disabled { 
+        background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+        color: #64748b; 
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 2px 8px rgba(100, 116, 139, 0.2);
+    }
+    
+    /* УВЕДОМЛЕНИЯ */
+    .uboost-alert {
+        padding: 20px;
+        border-radius: 12px;
+        margin: 12px 0;
+        border-left: 6px solid;
+        line-height: 1.6;
+        background: #ffffff;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border: 1px solid;
+        animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    .uboost-alert-success { 
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        border-color: #22c55e;
+        color: #166534;
+        border-left-color: #22c55e;
+    }
+    
+    .uboost-alert-error { 
+        background: linear-gradient(135deg, #fef2f2, #fee2e2);
+        border-color: #ef4444;
+        color: #991b1b;
+        border-left-color: #ef4444;
+    }
+    
+    .uboost-alert-warning { 
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        border-color: #f59e0b;
+        color: #92400e;
+        border-left-color: #f59e0b;
+    }
+    
+    /* ТЕКСТ И ОПИСАНИЯ */
+    .uboost-description {
+        color: #6b7280;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 8px 0 0 0;
+        font-style: italic;
+    }
+    
+    .uboost-feature-list {
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        padding: 20px;
+        border-radius: 12px;
+        border-left: 4px solid #3b82f6;
+        margin: 12px 0;
+    }
+    
+    .uboost-feature-list div {
+        margin: 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+    
+    .uboost-feature-list div::before {
+        content: '✓';
+        color: #10b981;
+        font-weight: bold;
+    }
+    
+    /* ЧЕКБОКС И ССЫЛКИ */
+    .uboost-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+    
+    .uboost-checkbox input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #d1d5db;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .uboost-checkbox input[type="checkbox"]:checked {
+        background: #3b82f6;
+        border-color: #3b82f6;
+    }
+    
+    .uboost-checkbox label {
+        color: #374151;
+        font-size: 15px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+    
+    .uboost-links {
+        display: flex;
+        gap: 24px;
+    }
+    
+    .uboost-link {
+        color: #3b82f6;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s;
+        position: relative;
+    }
+    
+    .uboost-link::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: #3b82f6;
+        transition: width 0.3s;
+    }
+    
+    .uboost-link:hover::after {
+        width: 100%;
+    }
+    
+    .uboost-link:hover {
+        color: #2563eb;
+    }
+    
+    /* МОДАЛЬНОЕ ОКНО */
+    .uboost-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(8px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .uboost-modal-content {
+        background: linear-gradient(135deg, #ffffff, #f8fafc);
+        padding: 32px;
+        border-radius: 20px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        position: relative;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .uboost-modal-content h3 {
+        margin: 0 0 20px 0;
+        color: #1e293b;
+        font-size: 24px;
+        font-weight: 700;
+    }
+    
+    .uboost-modal-list {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+    }
+    
+    .uboost-modal-list li {
+        margin: 12px 0;
+        padding: 12px;
+        background: rgba(59, 130, 246, 0.05);
+        border-radius: 8px;
+        border-left: 4px solid #3b82f6;
+    }
+    
+    .uboost-modal-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 24px;
+    }
+    
+    /* ТАЙМЕР OTP */
+    .otp-timer {
+        font-size: 14px;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-radius: 8px;
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fcd34d;
+        margin-top: 8px;
+        display: inline-block;
+    }
+    
+    .otp-timer-warning {
+        background: #fee2e2;
+        color: #991b1b;
+        border-color: #fca5a5;
+    }
+    
+    /* СТИЛИ ДЛЯ WI-FI БЛОКОВ */
+    .wifi-block {
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .wifi-block h4 {
+        margin: 0 0 8px 0;
+        color: #1e293b;
+        font-size: 18px;
+        font-weight: 600;
+    }
+    
+    .wifi-description {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 16px;
+        font-style: italic;
+    }
+    
+    .wifi-management-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .wifi-management-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+    
+    .wifi-management-label {
+        width: 200px;
+        font-weight: 600;
+        color: #374151;
+        font-size: 15px;
+        padding-right: 20px;
+    }
+    
+    .wifi-management-content {
+        flex: 1;
+    }
+    
+    .password-change-form {
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+        flex-wrap: wrap;
+    }
+    
+    .password-change-form .uboost-input {
+        min-width: 350px;
+        flex: none;
+    }
+    
+    /* АДАПТИВНОСТЬ */
+    @media (max-width: 768px) {
+        .uboost-dashboard {
+            padding: 16px;
+            width: 100%;
+        }
+        
+        .uboost-section {
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .uboost-table, .uboost-table tbody, .uboost-table tr, .uboost-table td {
+            display: block;
+            width: 100%;
+        }
+        
+        .uboost-label {
+            width: 100%;
+            padding-right: 0;
+            padding-bottom: 8px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .uboost-content-inline {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .uboost-input {
+            min-width: 100%;
+        }
+        
+        .uboost-button {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .uboost-links {
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .uboost-modal-actions {
+            flex-direction: column;
+        }
+        
+        .wifi-management-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .wifi-management-label {
+            width: 100%;
+            padding-right: 0;
+            margin-bottom: 12px;
+        }
+        
+        .password-change-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .password-change-form .uboost-input {
+            min-width: 100%;
+        }
+    }
+    </style>
+
+    <!-- Нулевой модуль: Регистрация Роутера -->
+    <div class="uboost-section">
+        <h3>Регистрация Роутера</h3>
+        
+        <table class="uboost-table">
+            <tr id="registration-content">
+                <td class="uboost-label">Email адрес</td>
+                <td class="uboost-content">
+                    <div class="uboost-content-inline">
+                        <input type="email" id="register-email" placeholder="your@email.com" class="uboost-input">
+                        <button class="uboost-button uboost-button-apply" onclick="requestRegistration()">
+                            Получить код
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            
+            <tr id="terms-checkbox">
+                <td class="uboost-label">Соглашение</td>
+                <td class="uboost-content">
+                    <div class="uboost-checkbox">
+                        <input type="checkbox" id="agree-terms">
+                        <label for="agree-terms">
+                            Я согласен с Условиями использования и Политикой конфиденциальности
+                        </label>
+                    </div>
+                    <div class="uboost-links">
+                        <a href="https://uboost.com/terms" target="_blank" class="uboost-link">Условия использования</a>
+                        <a href="https://uboost.com/privacy" target="_blank" class="uboost-link">Политика конфиденциальности</a>
+                    </div>
+                </td>
+            </tr>
+            
+            <tr id="otp-section" style="display: none;">
+                <td class="uboost-label">Код подтверждения</td>
+                <td class="uboost-content">
+                    <div style="margin-bottom: 16px;">
+                        <div class="uboost-alert uboost-alert-warning">
+                            <strong>Код отправлен на:</strong> 
+                            <span id="otp-email-display" style="font-weight: bold;"></span>
+                        </div>
+                        <div id="otp-timer" class="otp-timer" style="display: none;">
+                            Осталось времени: <span id="otp-time-left">02:00</span>
+                        </div>
+                    </div>
+                    <div class="uboost-content-inline">
+                        <input type="text" id="otp-code" placeholder="Введите 4-значный код" class="uboost-input" maxlength="4">
+                        <button class="uboost-button uboost-button-action" onclick="confirmRegistration()">
+                            Подтвердить
+                        </button>
+                        <button class="uboost-button uboost-button-reset" onclick="resendOTP()">
+                            Отправить повторно
+                        </button>
+                    </div>
+                    <div class="uboost-description">
+                        Код отправлен на ваш email и действителен в течение 2 минут (4 цифры)
+                    </div>
+                    
+                    <div id="otp-status" style="display: none; margin-top: 16px;">
+                        <div class="uboost-alert uboost-alert-success" id="otp-success" style="display: none">
+                            <strong>Регистрация успешно завершена!</strong>
+                            <p>Доступ к YouTube VPN активирован автоматически.</p>
+                        </div>
+                        <div class="uboost-alert uboost-alert-error" id="otp-error" style="display: none">
+                            <strong>Ошибка:</strong> <span id="otp-error-text"></span>
+                        </div>
+                        <div class="uboost-alert uboost-alert-warning" id="otp-loading" style="display: none">
+                            <strong>Проверка кода...</strong>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            
+            <!-- НОВЫЙ БАННЕР УСПЕШНОЙ РЕГИСТРАЦИИ -->
+            <tr id="registered-banner" style="display: none;">
+                <td class="uboost-label"></td>
+                <td class="uboost-content">
+                    <div class="uboost-alert uboost-alert-success">
+                        <strong>Роутер успешно зарегистрирован</strong>
+                        <p style="margin: 10px 0 5px 0; font-size: 16px;">
+                            <strong>Router ID:</strong> <span id="registered-router-id" style="font-family: monospace; background: #f1f5f9; padding: 4px 8px; border-radius: 4px;">-</span>
+                        </p>
+                        <p style="margin: 5px 0; font-size: 14px; color: #166534;">
+                            <strong>Public Request ID:</strong> <span id="registered-public-request-id" style="font-family: monospace;">-</span>
+                        </p>
+                        <p style="margin: 10px 0 0 0; color: #64748b;">
+                            Доступ к YouTube VPN активирован автоматически. Для доступа к полному VPN оформите подписку.
+                        </p>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Первый модуль: Device Status -->
+    <div class="uboost-section">
+        <h3>Статус Устройства</h3>
+        <table class="uboost-table">
+            <tr>
+                <td class="uboost-label">Статус регистрации</td>
+                <td class="uboost-content">
+                    <span id="registration-status" class="uboost-status uboost-status-unknown">Не зарегистрирован</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="uboost-label">Router ID</td>
+                <td class="uboost-content">
+                    <span id="router-id">-</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="uboost-label">Модель</td>
+                <td class="uboost-content">
+                    <span id="router-model">-</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+<!-- Модуль обновления прошивки -->
+<div class="uboost-section">
+    <h3>Обновление прошивки</h3>
+    <table class="uboost-table">
+        <tr>
+            <td class="uboost-label">Статус прошивки</td>
+            <td class="uboost-content">
+                <div class="uboost-content-inline">
+                    <span id="firmware-status" class="uboost-status uboost-status-unknown">Проверка...</span>
+                    <button class="uboost-button uboost-button-help" onclick="checkFirmwareUpdate()" id="check-update-btn">
+                        Проверить обновления
+                    </button>
+                </div>
+                <div class="uboost-description">
+                    <span id="firmware-version-info">Текущая версия: <strong id="current-version">-</strong></span>
+                    <span id="available-version-info" style="display: none;"></span>
+                </div>
+            </td>
+        </tr>
+        
+        <tr id="update-action-row" style="display: none;">
+            <td class="uboost-label">Обновление</td>
+            <td class="uboost-content">
+                <div class="uboost-content-inline">
+                    <button class="uboost-button uboost-button-action" id="update-button" onclick="showUpdateModal()">
+                        Обновить прошивку
+                    </button>
+                    <span class="uboost-description" style="margin-left: 10px;">
+                        Доступно обновление до версии <strong id="modal-available-version">-</strong>
+                    </span>
+                </div>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<!-- Модальное окно обновления -->
+<div id="update-modal" class="uboost-modal">
+    <div class="uboost-modal-content">
+        <h3>Обновление прошивки</h3>
+        
+        <!-- Информация о системе -->
+        <div class="uboost-alert uboost-alert-warning">
+            <strong>Перед обновлением сохраните эту информацию:</strong>
+            <div style="margin-top: 10px; font-family: monospace; font-size: 12px; background: #fef3c7; padding: 10px; border-radius: 6px;">
+                Router ID: <span id="modal-router-id">-</span><br>
+                Public Request ID: <span id="modal-request-id">-</span><br>
+                Текущая версия: <span id="modal-current-version">-</span><br>
+                Новая версия: <span id="modal-new-version">-</span>
+            </div>
+        </div>
+        
+        <!-- Важное предупреждение -->
+        <div class="uboost-alert uboost-alert-error">
+            <strong>Внимание!</strong>
+            <ul style="margin: 10px 0 0 20px;">
+                <li>Процесс займет 10-20 минут</li>
+                <li>Не отключайте питание роутера</li>
+                <li>Не перезагружайте роутер вручную</li>
+                <li>Поддерживайте стабильное интернет-соединение</li>
+                <li>Роутер перезагрузится автоматически</li>
+            </ul>
+        </div>
+        
+        <!-- Прогресс обновления -->
+        <div id="update-progress" style="display: none;">
+            <div class="uboost-alert uboost-alert-warning">
+                <strong>Идет обновление...</strong>
+                <p id="progress-text">Подготовка к обновлению</p>
+                <div style="background: #e2e8f0; border-radius: 10px; height: 20px; margin: 10px 0;">
+                    <div id="progress-bar" style="background: #3b82f6; height: 100%; border-radius: 10px; width: 0%; transition: width 0.3s;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Кнопки действий -->
+        <div class="uboost-modal-actions">
+            <button class="uboost-button uboost-button-action" id="start-update-btn" onclick="startFirmwareUpdate()">
+                Начать обновление
+            </button>
+            <button class="uboost-button uboost-button-reset" onclick="hideUpdateModal()">
+                Отложить
+            </button>
+        </div>
+    </div>
+</div>
+
+    <!-- Второй модуль: VPN Access -->
+<div class="uboost-section">
+    <h3>Полный доступ к VPN</h3>
+    <table class="uboost-table">
+        <tr id="vpn-subscription-block">
+            <td class="uboost-label">Активация VPN</td>
+            <td class="uboost-content">
+                <div class="uboost-content-inline">
+                    <button id="subscribe-button" class="uboost-button uboost-button-reset" disabled>
+                        ⏳ Подписка недоступна
+                    </button>
+                </div>
+                <div class="uboost-description" id="payment-status-info">
+                    Для активации полного VPN необходимо оформить подписку
+                </div>
+            </td>
+        </tr>
+        
+        <tr>
+            <td class="uboost-label">Статус подписки</td>
+            <td class="uboost-content">
+                <span id="vpn-subscription-status" class="uboost-status uboost-status-unknown">Неизвестно</span>
+            </td>
+        </tr>
+        
+        <tr id="vpn-activated-block" style="display: none;">
+            <td class="uboost-label">Статус VPN</td>
+            <td class="uboost-content">
+                <div class="uboost-alert uboost-alert-success">
+                    <strong>VPN активирован и работает</strong>
+                    <p>Полный доступ к VPN настроен и готов к использованию.</p>
+                </div>
+            </td>
+        </tr>
+        
+        <tr>
+            <td class="uboost-label">Подключение</td>
+            <td class="uboost-content">
+                <div class="uboost-content-inline">
+                    <span id="vpn-connection-status" class="uboost-status uboost-status-unknown">Отключено</span>
+                    <button class="uboost-button uboost-button-apply" id="vpn-toggle-btn" style="display: none" onclick="toggleVPNConnection()">
+                        Включить VPN
+                    </button>
+                </div>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<!-- Четвертый модуль: Настройки Wi-Fi -->
+<div class="uboost-section">
+    <h3>Настройки Wi-Fi Сетей</h3>
+    
+    <!-- Блок 1: UBoost Wi-Fi -->
+    <div class="wifi-block">
+        <h4>UBoost Wi-Fi</h4>
+        <div class="wifi-description">Чистый интернет без ограничений</div>
+        <table class="uboost-table">
+            <tr>
+                <td class="uboost-label">2.4 GHz Network</td>
+                <td class="uboost-content">
+                    <span id="wifi-24g-uboost-status" class="uboost-status uboost-status-active">Доступно для подключения</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="uboost-label">5 GHz Network</td>
+                <td class="uboost-content">
+                    <span id="wifi-5g-uboost-status" class="uboost-status uboost-status-active">Доступно для подключения</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+    
+    <!-- Блок 2: UBoost YouTube Wi-Fi -->
+    <div class="wifi-block">
+        <h4>UBoost YouTube Wi-Fi</h4>
+        <div class="wifi-description">Доступ к гарантированному YouTube</div>
+        <table class="uboost-table">
+            <tr>
+                <td class="uboost-label">2.4 GHz Network</td>
+                <td class="uboost-content">
+                    <span id="wifi-24g-youtube-status" class="uboost-status uboost-status-disabled">Доступ заблокирован</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="uboost-label">5 GHz Network</td>
+                <td class="uboost-content">
+                    <span id="wifi-5g-youtube-status" class="uboost-status uboost-status-disabled">Доступ заблокирован</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+    
+    <!-- Блок 3: UBoost Premium Wi-Fi -->
+    <div class="wifi-block">
+        <h4>UBoost Premium Wi-Fi</h4>
+        <div class="wifi-description">Полный доступ через VPN</div>
+        <table class="uboost-table">
+            <tr>
+                <td class="uboost-label">2.4 GHz Network</td>
+                <td class="uboost-content">
+                    <span id="wifi-24g-premium-status" class="uboost-status uboost-status-disabled">Доступ заблокирован</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="uboost-label">5 GHz Network</td>
+                <td class="uboost-content">
+                    <span id="wifi-5g-premium-status" class="uboost-status uboost-status-disabled">Доступ заблокирован</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+    
+    <!-- Блок 4: Управление Wi-Fi -->
+    <div class="wifi-block">
+        <h4>Управление Wi-Fi</h4>
+        
+        <!-- Смена пароля -->
+        <div class="wifi-management-item">
+            <div class="wifi-management-label">Смена пароля Wi-Fi</div>
+            <div class="wifi-management-content">
+                <div class="password-change-form">
+                    <input type="password" id="wifi-password-input" placeholder="Новый пароль (мин. 8 символов)" class="uboost-input">
+                    <input type="password" id="wifi-password-confirm" placeholder="Подтвердите пароль" class="uboost-input">
+                    <button class="uboost-button uboost-button-action" onclick="changeWifiPassword()">
+                        Сменить пароль
+                    </button>
+                </div>
+                <div class="uboost-description">
+                    Пароль будет изменен для всех Wi-Fi сетей одновременно
+                </div>
+            </div>
+        </div>
+        
+        <!-- Перезагрузка Wi-Fi -->
+        <div class="wifi-management-item">
+            <div class="wifi-management-label">Перезагрузка сетей</div>
+            <div class="wifi-management-content">
+                <button class="uboost-button uboost-button-help" onclick="restartWifiNetworks()">
+                    Перезагрузить Wi-Fi сети
+                </button>
+                <div class="uboost-description">
+                    Перезапускает все Wi-Fi сети. Подключения будут временно прерваны.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+   
+    <!-- Четвертый модуль: Поддержка -->
+    <div class="uboost-section">
+        <h3>Техническая поддержка</h3>
+        <table class="uboost-table">
+            <tr>
+                <td class="uboost-label">Помощь</td>
+                <td class="uboost-content">
+                    <div class="uboost-feature-list">
+                        <div>Быстрое решение проблем с подключением</div>
+                        <div>Консультации по настройке роутера</div>
+                    </div>
+                    <button class="uboost-button uboost-button-help" onclick="contactSupport()">
+                        Написать в поддержку
+                    </button>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<!-- Красивое модальное окно -->
+<div id="support-modal" class="uboost-modal">
+    <div class="uboost-modal-content">
+        <h3>Служба поддержки</h3>
+        <p>Для получения помощи вы можете обратиться:</p>
+        <ul class="uboost-modal-list">
+            <li><strong>Телеграм:</strong> <a href="https://t.me/uboostv_ops_bot" target="_blank" class="uboost-link">@uboostv_ops_bot</a></li>
+        </ul>
+        <p>При обращении укажите ваш Router ID: <strong id="support-router-id">-</strong></p>
+        <div class="uboost-modal-actions">
+            <button class="uboost-button uboost-button-reset" onclick="hideSupportModal()">
+                Закрыть
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Подключаем модуль обновлений -->
+<script src="/luci-static/resources/uboost/update.js"></script>
+
+<script>
+// Web Dashboard JavaScript - отдельный класс для HTML
+
+class WebDashboard {
+    constructor() {
+        this.autoRefreshInterval = null;
+        this.otpTimerInterval = null;
+        this.otpTimeLeft = 120;
+        this.otpRestored = false; // Флаг для отслеживания восстановления OTP
+        
+        window.uboostDashboard = this; // Глобальная ссылка для HTML onclick
+        this.firmwareUpdater = new FirmwareUpdater(this);
+        
+        this.init();
+    }
+
+    showNotification(message, type = 'info') {
+        console.log(`Web ${type.toUpperCase()}: ${message}`);
+        
+        const notification = document.createElement('div');
+        notification.className = `uboost-alert uboost-alert-${type === 'error' ? 'error' : type === 'success' ? 'success' : 'warning'}`;
+        notification.textContent = message;
+        notification.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 1001; max-width: 400px;';
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 5000);
+    }
+    
+    async init() {
+        console.log('Web Dashboard initializing...');
+        this.restoreOtpState();
+        await this.loadStatus();
+        this.setupEventListeners();
+        this.startAutoRefresh();
+         if (this.firmwareUpdater) {
+            this.firmwareUpdater.init();
+            }
+            
+        console.log('Web Dashboard initialized');
+    }
+
+    async safeApiCall(url, options = {}) {
+        try {
+            options.credentials = 'same-origin';
+            options.headers = {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                ...options.headers
+            };
+
+            console.log('Web API Call to:', url);
+            
+            const response = await fetch(url, {
+                timeout: 30000,
+                ...options
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const text = await response.text();
+            console.log('Web Raw API response:', text);
+            
+            // Очищаем ответ от возможных логов - ищем JSON
+            const jsonMatch = text.match(/\{[\s\S]*\}/);
+            if (!jsonMatch) {
+                throw new Error('INVALID_JSON_RESPONSE');
+            }
+            
+            const result = JSON.parse(jsonMatch[0]);
+            console.log('Web Parsed API result:', result);
+            return result;
+            
+        } catch (error) {
+            console.error('Web API call failed:', error);
+            
+            if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                throw {
+                    code: 'NETWORK_ERROR',
+                    message: 'Network error',
+                    localized_message: 'Ошибка сети. Проверьте подключение к интернету.'
+                };
+            }
+            
+            if (error.message === 'INVALID_JSON_RESPONSE') {
+                throw {
+                    code: 'INVALID_RESPONSE_FORMAT', 
+                    message: 'Invalid JSON response',
+                    localized_message: 'Ошибка связи с сервером. Попробуйте позже.'
+                };
+            }
+            
+            throw error;
+        }
+    }
+
+    getApiUrl(endpoint) {
+        const apiMap = {
+            'status': '<%=luci.dispatcher.build_url("admin/uboost/api/status")%>',
+            'register': '<%=luci.dispatcher.build_url("admin/uboost/api/register")%>', 
+            'verify-otp': '<%=luci.dispatcher.build_url("admin/uboost/api/verify-otp")%>',
+            'resend-otp': '<%=luci.dispatcher.build_url("admin/uboost/api/resend-otp")%>',
+            'activate-vpn': '<%=luci.dispatcher.build_url("admin/uboost/api/activate-vpn")%>',
+            'toggle-vpn': '<%=luci.dispatcher.build_url("admin/uboost/api/toggle-vpn")%>',
+            'activate-vpn-key': '<%=luci.dispatcher.build_url("admin/uboost/api/activate-vpn-key")%>',
+            'change-wifi-password': '<%=luci.dispatcher.build_url("admin/uboost/api/change-wifi-password")%>',
+            'restart-wifi': '<%=luci.dispatcher.build_url("admin/uboost/api/restart-wifi")%>'
+        };
+        
+        const url = apiMap[endpoint];
+        if (!url) {
+            console.error('Unknown endpoint:', endpoint);
+            return '';
+        }
+        
+        console.log('Web API URL for', endpoint, ':', url);
+        return url;
+    }
+
+    async loadStatus() {
+        try {
+            this.showLoading(true);
+            const data = await this.safeApiCall(this.getApiUrl('status'));
+            
+            if (data.success) {
+                // ПРОСТО ОБНОВЛЯЕМ ДАШБОРД - ВОССТАНОВЛЕНИЕ OTP ДЕЛАЕТСЯ ОТДЕЛЬНО
+                this.updateDashboard(data.data);
+            } else {
+                console.error('API returned error:', data.error);
+                const errorMsg = this.extractErrorMessage(data.error);
+                this.showNotification(errorMsg, 'error');
+            }
+        } catch (error) {
+            console.error('Status load error:', error);
+            const errorMsg = this.extractErrorMessage(error);
+            this.showNotification(errorMsg, 'error');
+        } finally {
+            this.showLoading(false);
+        }
+    }
+
+    updateDashboard(data) {
+        console.log('Web Updating dashboard with:', data);
+        
+        const isRegistered = data.registration?.status === 'completed';
+        const hasActiveSubscription = data.vpn?.subscription_status === 'paid' || data.vpn?.subscription_status === 'trial';
+        const isVpnConnected = data.vpn?.status === 'connected' || data.vpn?.status === 'configured';
+        const isYoutubeVpnActive = data.youtube?.status === 'enabled' || data.youtube?.status === 'configured';
+        
+        this.updateRegistrationStatus(isRegistered, data);
+        
+        document.getElementById('router-id').textContent = data.router_id || 'Not registered';
+        document.getElementById('router-model').textContent = data.device_info?.model || 'Unknown';
+        
+        this.updateVPNSection(data.vpn);
+        this.updateWifiNetworksStatus(isRegistered, hasActiveSubscription, isVpnConnected);
+        this.updateServiceStatus(data.services, isYoutubeVpnActive);
+        
+        document.getElementById('support-router-id').textContent = data.router_id || 'Not registered';
+    }
+
+    updateRegistrationStatus(isRegistered, data) {
+        console.log('Web Registration status:', isRegistered);
+        
+        const statusElement = document.getElementById('registration-status');
+        if (statusElement) {
+            if (isRegistered) {
+                statusElement.textContent = 'Роутер зарегистрирован';
+                statusElement.className = 'uboost-status uboost-status-active';
+            } else {
+                statusElement.textContent = 'Роутер не зарегистрирован';
+                statusElement.className = 'uboost-status uboost-status-error';
+            }
+        }
+        
+        this.toggleTableRow('registration-content', !isRegistered);
+        this.toggleTableRow('terms-checkbox', !isRegistered);
+        this.toggleTableRow('otp-section', false);
+        this.toggleTableRow('registered-banner', isRegistered);
+        
+        if (isRegistered) {
+            document.getElementById('registered-router-id').textContent = data.router_id || 'Не указан';
+            document.getElementById('registered-public-request-id').textContent = data.registration?.public_request_id || 'Не указан';
+            
+            if (data.registration?.email) {
+                document.getElementById('register-email').value = data.registration.email;
+            }
+        }
+    }
+
+    updateWifiNetworksStatus(isRegistered, hasActiveSubscription, isVpnConnected) {
+        // Блок 1: UBoost Wi-Fi - всегда доступен
+        document.getElementById('wifi-24g-uboost-status').className = 'uboost-status uboost-status-active';
+        document.getElementById('wifi-5g-uboost-status').className = 'uboost-status uboost-status-active';
+        document.getElementById('wifi-24g-uboost-status').textContent = 'Доступно для подключения';
+        document.getElementById('wifi-5g-uboost-status').textContent = 'Доступно для подключения';
+        
+        // Блок 2: YouTube Wi-Fi - доступен после регистрации
+        if (isRegistered) {
+            document.getElementById('wifi-24g-youtube-status').className = 'uboost-status uboost-status-active';
+            document.getElementById('wifi-5g-youtube-status').className = 'uboost-status uboost-status-active';
+            document.getElementById('wifi-24g-youtube-status').textContent = 'Доступно для подключения';
+            document.getElementById('wifi-5g-youtube-status').textContent = 'Доступно для подключения';
+        } else {
+            document.getElementById('wifi-24g-youtube-status').className = 'uboost-status uboost-status-disabled';
+            document.getElementById('wifi-5g-youtube-status').className = 'uboost-status uboost-status-disabled';
+            document.getElementById('wifi-24g-youtube-status').textContent = 'Доступ заблокирован';
+            document.getElementById('wifi-5g-youtube-status').textContent = 'Доступ заблокирован';
+        }
+        
+        // Блок 3: Premium Wi-Fi - доступен после оплаты и активации VPN
+        if (hasActiveSubscription && isVpnConnected) {
+            document.getElementById('wifi-24g-premium-status').className = 'uboost-status uboost-status-active';
+            document.getElementById('wifi-5g-premium-status').className = 'uboost-status uboost-status-active';
+            document.getElementById('wifi-24g-premium-status').textContent = 'Доступно для подключения';
+            document.getElementById('wifi-5g-premium-status').textContent = 'Доступно для подключения';
+        } else {
+            document.getElementById('wifi-24g-premium-status').className = 'uboost-status uboost-status-disabled';
+            document.getElementById('wifi-5g-premium-status').className = 'uboost-status uboost-status-disabled';
+            document.getElementById('wifi-24g-premium-status').textContent = 'Доступ заблокирован';
+            document.getElementById('wifi-5g-premium-status').textContent = 'Доступ заблокирован';
+        }
+    }
+
+    toggleTableRow(rowId, show) {
+        const row = document.getElementById(rowId);
+        if (row) {
+            row.style.display = show ? 'table-row' : 'none';
+        }
+    }
+
+    updateVPNSection(vpn) {
+        console.log('Web VPN data:', vpn);
+        const isActive = vpn?.status === 'active' || vpn?.status === 'connected';
+        const isConfigured = vpn?.status === 'configured';
+        
+        const subStatus = document.getElementById('vpn-subscription-status');
+        const subStatusMap = {
+            'paid': {text: 'Активна', class: 'uboost-status-active'},
+            'trial': {text: 'Пробный период', class: 'uboost-status-warning'},
+            'blocked': {text: 'Заблокирована', class: 'uboost-status-error'},
+            'inactive': {text: 'Неактивна', class: 'uboost-status-unknown'}
+        };
+        
+        const subStatusInfo = subStatusMap[vpn?.subscription_status] || subStatusMap['inactive'];
+        subStatus.textContent = subStatusInfo.text;
+        subStatus.className = `uboost-status ${subStatusInfo.class}`;
+        
+        if (isConfigured || isActive) {
+            this.showVPNActivatedBlock();
+        } else {
+            document.getElementById('vpn-subscription-block').style.display = 'table-row';
+            document.getElementById('vpn-activated-block').style.display = 'none';
+        }
+        
+        const connectionStatus = document.getElementById('vpn-connection-status');
+        const statusMap = {
+            'connected': {text: 'Подключено', class: 'uboost-status-active'},
+            'configured': {text: 'Настроено', class: 'uboost-status-warning'},
+            'disabled': {text: 'Отключено', class: 'uboost-status-error'},
+            'inactive': {text: 'Неактивно', class: 'uboost-status-unknown'}
+        };
+
+        const status = statusMap[vpn?.status] || statusMap['inactive'];
+        connectionStatus.textContent = status.text;
+        connectionStatus.className = `uboost-status ${status.class}`;
+
+        document.getElementById('vpn-toggle-btn').style.display = 
+            (isConfigured || isActive) ? 'inline-flex' : 'none';
+    }
+    
+    showVPNActivatedBlock() {
+        document.getElementById('vpn-subscription-block').style.display = 'none';
+        document.getElementById('vpn-activated-block').style.display = 'table-row';
+        document.getElementById('vpn-toggle-btn').style.display = 'inline-flex';
+    }
+
+    updateServiceStatus(services, isYoutubeVpnActive) {
+        console.log('Web Services data:', services);
+        this.updateServiceIndicator('uboost-service', services?.uboost);
+        this.updateServiceIndicator('full-vpn', services?.full_vpn);
+        
+        const youtubeStatus = document.getElementById('youtube-vpn-status');
+        const youtubeText = document.getElementById('youtube-vpn-text');
+        
+        if (youtubeStatus && youtubeText) {
+            if (isYoutubeVpnActive) {
+                youtubeStatus.className = 'uboost-status uboost-status-active';
+                youtubeText.textContent = 'Active';
+            } else {
+                youtubeStatus.className = 'uboost-status uboost-status-error';
+                youtubeText.textContent = 'Inactive';
+            }
+        }
+    }
+
+    updateServiceIndicator(prefix, status) {
+        const indicator = document.getElementById(`${prefix}-status`);
+        const text = document.getElementById(`${prefix}-text`);
+        
+        if (indicator && text) {
+            const isActive = status === 'active' || status === 'configured';
+            indicator.className = `uboost-status ${isActive ? 'uboost-status-active' : 'uboost-status-error'}`;
+            text.textContent = isActive ? 'Active' : 'Inactive';
+        }
+    }
+
+    async requestRegistration() {
+        const email = document.getElementById('register-email')?.value.trim();
+        
+        if (!email || !this.validateEmail(email)) {
+            this.showNotification('Пожалуйста, введите корректный email', 'error');
+            return;
+        }
+        
+        if (!document.getElementById('agree-terms').checked) {
+            this.showNotification('Пожалуйста, согласитесь с условиями использования', 'error');
+            return;
+        }
+        
+        this.showNotification('Отправка кода...', 'info');
+        
+        try {
+            const result = await this.safeApiCall(this.getApiUrl('register'), {
+                method: 'POST',
+                body: JSON.stringify({email: email})
+            });
+            
+            if (result.success) {
+                this.toggleTableRow('registration-content', false);
+                this.toggleTableRow('terms-checkbox', false);
+                this.toggleTableRow('otp-section', true);
+                
+                document.getElementById('otp-email-display').textContent = email;
+                
+                this.startOtpTimer();
+                this.saveOtpState();
+                
+                this.showNotification('Код подтверждения отправлен на ваш email', 'success');
+            } else {
+                const errorMsg = this.extractErrorMessage(result.error);
+                console.error('Registration failed:', errorMsg);
+                this.showNotification(errorMsg, 'error');
+            }
+        } catch (error) {
+            console.error('Registration network error:', error);
+            const errorMsg = this.extractErrorMessage(error);
+            this.showNotification(errorMsg, 'error');
+        }
+    }
+
+    startOtpTimer() {
+        this.otpTimeLeft = 120;
+        this.updateOtpTimerDisplay();
+        
+        document.getElementById('otp-timer').style.display = 'block';
+        
+        if (this.otpTimerInterval) {
+            clearInterval(this.otpTimerInterval);
+        }
+        
+        this.otpTimerInterval = setInterval(() => {
+            this.otpTimeLeft--;
+            this.updateOtpTimerDisplay();
+            
+            if (this.otpTimeLeft <= 0) {
+                this.stopOtpTimer();
+                this.showNotification('Время для ввода кода истекло', 'error');
+                this.resetOtpSection();
+            }
+        }, 1000);
+    }
+    
+    stopOtpTimer() {
+        if (this.otpTimerInterval) {
+            clearInterval(this.otpTimerInterval);
+            this.otpTimerInterval = null;
+        }
+        document.getElementById('otp-timer').style.display = 'none';
+    }
+    
+    updateOtpTimerDisplay() {
+        const minutes = Math.floor(this.otpTimeLeft / 60);
+        const seconds = this.otpTimeLeft % 60;
+        const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        document.getElementById('otp-time-left').textContent = timeString;
+        
+        const timerElement = document.getElementById('otp-timer');
+        if (this.otpTimeLeft <= 30) {
+            timerElement.className = 'otp-timer otp-timer-warning';
+        } else {
+            timerElement.className = 'otp-timer';
+        }
+    }
+    
+    resetOtpSection() {
+        this.toggleTableRow('registration-content', true);
+        this.toggleTableRow('terms-checkbox', true);
+        this.toggleTableRow('otp-section', false);
+        document.getElementById('otp-code').value = '';
+        this.stopOtpTimer();
+        localStorage.removeItem('uboostOtpState');
+        this.otpRestored = false; // Сбрасываем флаг
+    }
+
+    async confirmRegistration() {
+        const email = document.getElementById('register-email').value;
+        const otp = document.getElementById('otp-code').value.trim();
+        
+        if (!otp) {
+            this.showOtpError('Введите код подтверждения');
+            return;
+        }
+        
+        this.showOtpLoading();
+        
+        try {
+            const result = await this.safeApiCall(this.getApiUrl('verify-otp'), {
+                method: 'POST',
+                body: JSON.stringify({email: email, otp_code: otp})
+            });
+            
+            console.log('Web OTP Verification Result:', result);
+            
+            if (result && result.data && result.data.public_request_id && result.error === null) {
+                // УСПЕШНАЯ РЕГИСТРАЦИЯ
+                console.log('Web OTP verification successful');
+                this.showOtpSuccess();
+                this.stopOtpTimer();
+                localStorage.removeItem('uboostOtpState');
+                this.otpRestored = false; // Сбрасываем флаг
+                
+                // Немедленно обновляем UI
+                this.toggleTableRow('otp-section', false);
+                this.toggleTableRow('registered-banner', true);
+                this.toggleTableRow('registration-content', false);
+                this.toggleTableRow('terms-checkbox', false);
+                
+                // Заполняем данные в баннере
+                document.getElementById('registered-router-id').textContent = result.data.public_request_id;
+                document.getElementById('registered-public-request-id').textContent = result.data.public_request_id;
+                
+                // Обновляем статус
+                setTimeout(() => {
+                    this.loadStatus();
+                }, 1000);
+                
+            } else {
+                // ОШИБКА - проверяем разные форматы ошибок
+                const errorMsg = this.extractErrorMessage(result);
+                console.error('Web OTP verification failed:', errorMsg);
+                this.showOtpError(errorMsg);
+            }
+            
+        } catch (error) {
+            console.error('Web OTP verification network error:', error);
+            const errorMsg = this.extractErrorMessage(error);
+            this.showOtpError(errorMsg);
+        }
+    }
+
+    async resendOTP() {
+        const email = document.getElementById('register-email').value;
+        
+        if (!email) {
+            this.showOtpError('Введите email адрес');
+            return;
+        }
+        
+        this.showOtpLoading();
+        
+        try {
+            const result = await this.safeApiCall(this.getApiUrl('resend-otp'), {
+                method: 'POST',
+                body: JSON.stringify({email: email})
+            });
+            
+            if (result.success) {
+                this.hideOtpStatus();
+                this.showNotification('Новый код отправлен на ваш email', 'info');
+                document.getElementById('otp-code').value = '';
+                document.getElementById('otp-code').focus();
+                
+                this.startOtpTimer();
+            } else {
+                const errorMsg = this.extractErrorMessage(result.error);
+                this.showOtpError(errorMsg);
+            }
+        } catch (error) {
+            const errorMsg = this.extractErrorMessage(error);
+            this.showOtpError(errorMsg);
+        }
+    }
+
+    async activateVPNWithKey() {
+        const vpnKey = document.getElementById('vpn-config-key').value.trim();
+        
+        if (!vpnKey) {
+            this.showNotification('Введите ключ активации VPN', 'error');
+            return;
+        }
+        
+        this.showNotification('Активация VPN...', 'info');
+        
+        try {
+            const result = await this.safeApiCall(this.getApiUrl('activate-vpn-key'), {
+                method: 'POST',
+                body: JSON.stringify({vpn_key: vpnKey})
+            });
+            
+            if (result.success) {
+                this.showNotification('VPN успешно активирован!', 'success');
+                this.showVPNActivatedBlock();
+                this.loadStatus();
+            } else {
+                const errorMsg = this.extractErrorMessage(result.error);
+                this.showNotification('Ошибка активации: ' + errorMsg, 'error');
+            }
+        } catch (error) {
+            const errorMsg = this.extractErrorMessage(error);
+            this.showNotification('Ошибка сети: ' + errorMsg, 'error');
+        }
+    }
+
+    async toggleVPNConnection() {
+        try {
+            const result = await this.safeApiCall(this.getApiUrl('toggle-vpn'), {
+                method: 'POST'
+            });
+            
+            if (result.success) {
+                this.showNotification('Статус VPN изменен', 'success');
+                this.loadStatus();
+            } else {
+                const errorMsg = this.extractErrorMessage(result.error);
+                this.showNotification('Ошибка переключения VPN: ' + errorMsg, 'error');
+            }
+        } catch (error) {
+            const errorMsg = this.extractErrorMessage(error);
+            this.showNotification('Ошибка сети: ' + errorMsg, 'error');
+        }
+    }
+
+    async changeWifiPassword() {
+        const newPassword = document.getElementById('wifi-password-input').value;
+        const confirmPassword = document.getElementById('wifi-password-confirm').value;
+        
+        if (!newPassword || !confirmPassword) {
+            this.showNotification('Заполните оба поля пароля', 'error');
+            return;
+        }
+        
+        if (newPassword.length < 8) {
+            this.showNotification('Пароль должен содержать минимум 8 символов', 'error');
+            return;
+        }
+        
+        if (newPassword !== confirmPassword) {
+            this.showNotification('Пароли не совпадают', 'error');
+            return;
+        }
+        
+        this.showNotification('Смена пароля...', 'info');
+        
+        try {
+            const result = await this.safeApiCall(this.getApiUrl('change-wifi-password'), {
+                method: 'POST',
+                body: JSON.stringify({ password: newPassword })
+            });
+            
+            if (result.success) {
+                this.showNotification('Пароль успешно изменен для всех Wi-Fi сетей', 'success');
+                document.getElementById('wifi-password-input').value = '';
+                document.getElementById('wifi-password-confirm').value = '';
+            } else {
+                const errorMsg = this.extractErrorMessage(result.error);
+                this.showNotification('Ошибка смены пароля: ' + errorMsg, 'error');
+            }
+            
+        } catch (error) {
+            const errorMsg = this.extractErrorMessage(error);
+            this.showNotification('Ошибка смены пароля: ' + errorMsg, 'error');
+        }
+    }
+
+    async restartWifiNetworks() {
+        if (!confirm('Вы уверены, что хотите перезагрузить все Wi-Fi сети? Подключения будут временно прерваны.')) {
+            return;
+        }
+        
+        this.showNotification('Перезагрузка Wi-Fi сетей...', 'info');
+        
+        try {
+            const result = await this.safeApiCall(this.getApiUrl('restart-wifi'), {
+                method: 'POST'
+            });
+            
+            if (result.success) {
+                this.showNotification('Wi-Fi сети успешно перезагружены', 'success');
+            } else {
+                const errorMsg = this.extractErrorMessage(result.error);
+                this.showNotification('Ошибка перезагрузки Wi-Fi: ' + errorMsg, 'error');
+            }
+            
+        } catch (error) {
+            const errorMsg = this.extractErrorMessage(error);
+            this.showNotification('Ошибка перезагрузки Wi-Fi: ' + errorMsg, 'error');
+        }
+    }
+
+    extractErrorMessage(errorObj) {
+        console.log('Web Raw error object:', errorObj);
+        
+        if (!errorObj) return 'Неизвестная ошибка';
+        
+        if (typeof errorObj === 'string') {
+            // Пробуем найти JSON в строке
+            const jsonMatch = errorObj.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+                try {
+                    const parsed = JSON.parse(jsonMatch[0]);
+                    return this.extractErrorMessage(parsed);
+                } catch (e) {
+                    // Если не JSON, возвращаем как есть
+                }
+            }
+            return errorObj;
+        }
+        
+        if (typeof errorObj === 'object') {
+            if (errorObj.localized_message) {
+                return errorObj.localized_message;
+            }
+            if (errorObj.message) {
+                return errorObj.message;
+            }
+            if (errorObj.error) {
+                return this.extractErrorMessage(errorObj.error);
+            }
+            if (errorObj.raw_response_preview) {
+                return `Ошибка сервера: ${errorObj.raw_response_preview}`;
+            }
+            if (errorObj.raw_response) {
+                return `Ошибка сервера: ${errorObj.raw_response}`;
+            }
+            if (errorObj.code) {
+                const errorMessages = {
+                    'NETWORK_ERROR': 'Ошибка сети. Проверьте подключение к интернету.',
+                    'HTTP_500': 'Внутренняя ошибка сервера. Попробуйте позже.',
+                    'HTTP_404': 'Сервер недоступен. Попробуйте позже.',
+                    'HTTP_403': 'Доступ запрещен.',
+                    'INVALID_RESPONSE_FORMAT': 'Ошибка связи с сервером.',
+                    'EMPTY_RESPONSE': 'Сервер не ответил. Попробуйте позже.',
+                    'JSON_PARSE_ERROR': 'Ошибка обработки ответа сервера.',
+                    'DEVICE_NOT_REGISTERED': 'Устройство не зарегистрировано.',
+                    'INVALID_EMAIL': 'Неверный формат email.',
+                    'MISSING_DATA': 'Не заполнены обязательные поля.',
+                    'EMAIL_MISMATCH': 'Email не совпадает с отправленным кодом.',
+                    'VERIFICATION_FAILED': 'Неверный код подтверждения.'
+                };
+                return errorMessages[errorObj.code] || `Ошибка: ${errorObj.code}`;
+            }
+            
+            if (errorObj.data && typeof errorObj.data === 'object') {
+                return this.extractErrorMessage(errorObj.data);
+            }
+        }
+        
+        try {
+            const str = JSON.stringify(errorObj);
+            if (str && str !== '{}' && str !== 'null') {
+                return `Ошибка: ${str}`;
+            }
+        } catch (e) {
+        }
+        
+        return 'Неизвестная ошибка';
+    }
+
+    validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+    
+    showLoading(show) {
+        const buttons = document.querySelectorAll('.uboost-button');
+        buttons.forEach(btn => {
+            btn.disabled = show;
+        });
+    }
+    
+    setupEventListeners() {
+        const emailInput = document.getElementById('register-email');
+        if (emailInput) {
+            emailInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    this.requestRegistration();
+                }
+            });
+        }
+
+        const otpInput = document.getElementById('otp-code');
+        if (otpInput) {
+            otpInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    this.confirmRegistration();
+                }
+            });
+        }
+
+        const vpnKeyInput = document.getElementById('vpn-config-key');
+        if (vpnKeyInput) {
+            vpnKeyInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    this.activateVPNWithKey();
+                }
+            });
+        }
+
+        const wifiPasswordInput = document.getElementById('wifi-password-input');
+        if (wifiPasswordInput) {
+            wifiPasswordInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    this.changeWifiPassword();
+                }
+            });
+        }
+    }
+    
+    startAutoRefresh() {
+        if (this.autoRefreshInterval) {
+            clearInterval(this.autoRefreshInterval);
+        }
+        
+        this.autoRefreshInterval = setInterval(() => {
+            console.log('Web Auto-refresh triggered');
+            this.loadStatus();
+        }, 120000);
+    }
+
+    saveOtpState() {
+        const state = {
+            isOtpActive: document.getElementById('otp-section')?.style.display !== 'none',
+            email: document.getElementById('register-email')?.value,
+            otpCode: document.getElementById('otp-code')?.value,
+            timestamp: Date.now()
+        };
+        localStorage.setItem('uboostOtpState', JSON.stringify(state));
+    }
+
+    restoreOtpState() {
+        // Если уже восстановили - не восстанавливаем снова
+        if (this.otpRestored) {
+            return false;
+        }
+        
+        try {
+            const saved = localStorage.getItem('uboostOtpState');
+            if (saved) {
+                const state = JSON.parse(saved);
+                
+                if (Date.now() - state.timestamp < 10 * 60 * 1000) {
+                    if (state.isOtpActive && state.email) {
+                        this.toggleTableRow('registration-content', false);
+                        this.toggleTableRow('terms-checkbox', false);
+                        this.toggleTableRow('otp-section', true);
+                        document.getElementById('register-email').value = state.email;
+                        document.getElementById('otp-email-display').textContent = state.email;
+                        
+                        if (state.otpCode && document.getElementById('otp-code')) {
+                            document.getElementById('otp-code').value = state.otpCode;
+                        }
+                        
+                        const timePassed = Math.floor((Date.now() - state.timestamp) / 1000);
+                        this.otpTimeLeft = Math.max(120 - timePassed, 0);
+                        if (this.otpTimeLeft > 0) {
+                            this.startOtpTimer();
+                        } else {
+                            this.resetOtpSection();
+                        }
+                        
+                        this.otpRestored = true; // Устанавливаем флаг
+                        return true;
+                    }
+                } else {
+                    localStorage.removeItem('uboostOtpState');
+                }
+            }
+        } catch (error) {
+            console.error('Web Error restoring OTP state:', error);
+        }
+        return false;
+    }
+    
+    showOtpLoading() {
+        this.hideOtpStatus();
+        document.getElementById('otp-status').style.display = 'block';
+        document.getElementById('otp-loading').style.display = 'block';
+    }
+
+    showOtpSuccess() {
+        this.hideOtpStatus();
+        document.getElementById('otp-status').style.display = 'block';
+        document.getElementById('otp-success').style.display = 'block';
+    }
+
+    showOtpError(message) {
+        this.hideOtpStatus();
+        document.getElementById('otp-status').style.display = 'block';
+        document.getElementById('otp-error').style.display = 'block';
+        document.getElementById('otp-error-text').textContent = message;
+    }
+
+    hideOtpStatus() {
+        document.getElementById('otp-status').style.display = 'none';
+        document.getElementById('otp-success').style.display = 'none';
+        document.getElementById('otp-error').style.display = 'none';
+        document.getElementById('otp-loading').style.display = 'none';
+    }
+    
+    contactSupport() {
+        document.getElementById('support-modal').style.display = 'flex';
+    }
+
+    hideSupportModal() {
+        document.getElementById('support-modal').style.display = 'none';
+    }
+
+    copyRouterId() {
+        const routerId = document.getElementById('support-router-id').textContent;
+        navigator.clipboard.writeText(routerId).then(() => {
+            this.showNotification('Router ID скопирован в буфер обмена', 'success');
+        });
+    }
+}
+
+// Инициализация при загрузке
+document.addEventListener('DOMContentLoaded', function() {
+    window.webDashboard = new WebDashboard();
+    
+    document.getElementById('support-modal').addEventListener('click', function(e) {
+        if (e.target === this) window.webDashboard.hideSupportModal();
+    });
+});
+
+// Глобальные функции для обратной совместимости
+function requestRegistration() { 
+    if (window.webDashboard) window.webDashboard.requestRegistration(); 
+}
+function confirmRegistration() { 
+    if (window.webDashboard) window.webDashboard.confirmRegistration(); 
+}
+function resendOTP() { 
+    if (window.webDashboard) window.webDashboard.resendOTP(); 
+}
+function activateVPNWithKey() { 
+    if (window.webDashboard) window.webDashboard.activateVPNWithKey(); 
+}
+function toggleVPNConnection() { 
+    if (window.webDashboard) window.webDashboard.toggleVPNConnection(); 
+}
+function contactSupport() { 
+    if (window.webDashboard) window.webDashboard.contactSupport(); 
+}
+function hideSupportModal() { 
+    if (window.webDashboard) window.webDashboard.hideSupportModal(); 
+}
+function copyRouterId() { 
+    if (window.webDashboard) window.webDashboard.copyRouterId(); 
+}
+function changeWifiPassword() { 
+    if (window.webDashboard) window.webDashboard.changeWifiPassword(); 
+}
+function restartWifiNetworks() { 
+    if (window.webDashboard) window.webDashboard.restartWifiNetworks(); 
+}
+</script>
+
+<%+footer%>

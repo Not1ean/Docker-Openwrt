@@ -1,0 +1,21 @@
+# UBoost автоматические задачи
+# Проверка статуса подписки каждый час
+0 * * * * /usr/libexec/uboost-api/payment-checker.sh check >/dev/null 2>&1
+
+# Периодическая проверка статуса заявки каждые 30 минут (согласно документации)
+*/30 * * * * /usr/libexec/uboost-api/status-check.sh --periodic >/dev/null 2>&1
+
+# Проверка интернет соединения каждые 5 минут
+*/5 * * * * /usr/libexec/uboost-api/status-check.sh --subscription >/dev/null 2>&1
+
+# Обновление статуса сервисов каждые 10 минут
+*/10 * * * * /usr/libexec/uboost-api/status-check.sh --full >/dev/null 2>&1
+
+# Проверка и восстановление VPN соединения каждые 15 минут
+*/15 * * * * [ -f /etc/init.d/amneziawg ] && /etc/init.d/amneziawg status || /etc/init.d/amneziawg restart >/dev/null 2>&1
+
+# Мониторинг здоровья сети каждые 5 минут
+*/5 * * * * /usr/libexec/uboost-api/network-monitor.sh check >/dev/null 2>&1
+
+# Проверка обновлений раз в сутки в 2:00
+0 2 * * * /usr/libexec/uboost-api/remote-config.sh check >/dev/null 2>&1
